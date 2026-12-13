@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+src/generated/
+next-env.d.ts
+package-lock.json
+supabase/config.jsonc
+supabase/.temp/
+prisma/migrations/
+*.md

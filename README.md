@@ -24,6 +24,10 @@
 
 実装・テストの詳細なルールは [AGENTS.md](AGENTS.md) を参照。
 
+`npm run lint` でNext.js・TypeScriptの推奨ルールに加え、domain・usecaseの一部の依存制限とテストでの `vi.mock` を検査する。検査はimport文字列などを対象とするため、依存方向やコメント規約のすべてを保証するものではない。
+
+コード整形にはPrettierを使う。`npm run format` で整形し、`npm run format:check` で確認する。VS Codeでは推奨拡張機能をインストールすると保存時に整形できる。
+
 ## プロジェクトの目的
 
 会社のコーヒーカウンターに、小さなカフェのような体験を作りたい。
