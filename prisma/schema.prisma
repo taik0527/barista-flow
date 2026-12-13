@@ -1,0 +1,252 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PENDING
+  BREWING
+  COMPLETED
+  CANCELLED
+}
+
+enum RoastLevel {
+  LIGHT
+  MEDIUM_LIGHT
+  MEDIUM
+  MEDIUM_DARK
+  DARK
+}
+
+model Origin {
+  id    String       @id @default(uuid()) @db.Uuid
+  name  String       @unique
+  beans BeanOrigin[]
+
+  @@map("origins")
+}
+
+model Variety {
+  id    String        @id @default(uuid()) @db.Uuid
+  name  String        @unique
+  beans BeanVariety[]
+
+  @@map("varieties")
+}
+
+model Farm {
+  id    String @id @default(uuid()) @db.Uuid
+  name  String
+  beans Bean[]
+
+  @@map("farms")
+}
+
+model ProcessingMethod {
+  id    String @id @default(uuid()) @db.Uuid
+  name  String @unique
+  beans Bean[]
+
+  @@map("processing_methods")
+}
+
+model Bean {
+  id                 String            @id @default(uuid()) @db.Uuid
+  name               String
+  roastLevel         RoastLevel        @map("roast_level")
+  description        String            @default("")
+  isSoldOut          Boolean           @default(false) @map("is_sold_out")
+  farmId             String?           @map("farm_id") @db.Uuid
+  processingMethodId String?           @map("processing_method_id") @db.Uuid
+  farm               Farm?             @relation(fields: [farmId], references: [id], onDelete: Restrict)
+  processingMethod   ProcessingMethod? @relation(fields: [processingMethodId], references: [id], onDelete: Restrict)
+  origins            BeanOrigin[]
+  varieties          BeanVariety[]
+  orders             Order[]
+  brews              Brew[]
+  recommendations    Recommendation[]
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("beans")
+}
+
+model BeanOrigin {
+  beanId   String @map("bean_id") @db.Uuid
+  originId String @map("origin_id") @db.Uuid
+  bean     Bean   @relation(fields: [beanId], references: [id], onDelete: Cascade)
+  origin   Origin @relation(fields: [originId], references: [id], onDelete: Restrict)
+
+  @@id([beanId, originId])
+  @@map("bean_origins")
+}
+
+model BeanVariety {
+  beanId    String  @map("bean_id") @db.Uuid
+  varietyId String  @map("variety_id") @db.Uuid
+  bean      Bean    @relation(fields: [beanId], references: [id], onDelete: Cascade)
+  variety   Variety @relation(fields: [varietyId], references: [id], onDelete: Restrict)
+
+  @@id([beanId, varietyId])
+  @@map("bean_varieties")
+}
+
+model Grinder {
+  id              String              @id @default(uuid()) @db.Uuid
+  name            String
+  isActive        Boolean             @default(true) @map("is_active")
+  recipes         Recipe[]
+  settings        EquipmentSettings[]
+  recommendations Recommendation[]
+  brews           Brew[]
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("grinders")
+}
+
+model Dripper {
+  id              String              @id @default(uuid()) @db.Uuid
+  name            String
+  isActive        Boolean             @default(true) @map("is_active")
+  settings        EquipmentSettings[]
+  recommendations Recommendation[]
+  brews           Brew[]
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("drippers")
+}
+
+model EquipmentSettings {
+  id        Int      @id @default(1)
+  grinderId String?  @map("grinder_id") @db.Uuid
+  dripperId String?  @map("dripper_id") @db.Uuid
+  grinder   Grinder? @relation(fields: [grinderId], references: [id], onDelete: Restrict)
+  dripper   Dripper? @relation(fields: [dripperId], references: [id], onDelete: Restrict)
+
+  @@map("equipment_settings")
+}
+
+model Recipe {
+  id                      String           @id @default(uuid()) @db.Uuid
+  name                    String
+  coffeeGrams             Decimal          @map("coffee_grams") @db.Decimal(8, 1)
+  defaultGrinderId        String           @map("default_grinder_id") @db.Uuid
+  defaultGrindSetting     Decimal          @map("default_grind_setting") @db.Decimal(8, 1)
+  defaultWaterTemperature Decimal          @map("default_water_temperature") @db.Decimal(5, 1)
+  lastPourTargetSeconds   Int?             @map("last_pour_target_seconds")
+  drawdownTargetSeconds   Int?             @map("drawdown_target_seconds")
+  isActive                Boolean          @default(true) @map("is_active")
+  defaultGrinder          Grinder          @relation(fields: [defaultGrinderId], references: [id], onDelete: Restrict)
+  pours                   RecipePour[]
+  recommendations         Recommendation[]
+  brews                   Brew[]
+  createdAt               DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("recipes")
+}
+
+model RecipePour {
+  id           String  @id @default(uuid()) @db.Uuid
+  recipeId     String  @map("recipe_id") @db.Uuid
+  position     Int
+  startSeconds Int     @map("start_seconds")
+  waterGrams   Decimal @map("water_grams") @db.Decimal(8, 1)
+  note         String?
+  recipe       Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, position])
+  @@map("recipe_pours")
+}
+
+model Recommendation {
+  id               String   @id @default(uuid()) @db.Uuid
+  beanId           String   @map("bean_id") @db.Uuid
+  recipeId         String   @map("recipe_id") @db.Uuid
+  grinderId        String   @map("grinder_id") @db.Uuid
+  dripperId        String   @map("dripper_id") @db.Uuid
+  grindSetting     Decimal  @map("grind_setting") @db.Decimal(8, 1)
+  waterTemperature Decimal  @map("water_temperature") @db.Decimal(5, 1)
+  bean             Bean     @relation(fields: [beanId], references: [id], onDelete: Restrict)
+  recipe           Recipe   @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  grinder          Grinder  @relation(fields: [grinderId], references: [id], onDelete: Restrict)
+  dripper          Dripper  @relation(fields: [dripperId], references: [id], onDelete: Restrict)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([beanId, recipeId, grinderId, dripperId])
+  @@map("recommendations")
+}
+
+model Order {
+  id          String      @id @default(uuid()) @db.Uuid
+  orderNumber Int         @unique @default(autoincrement()) @map("order_number")
+  beanId      String      @map("bean_id") @db.Uuid
+  status      OrderStatus @default(PENDING)
+  bean        Bean        @relation(fields: [beanId], references: [id], onDelete: Restrict)
+  brewOrder   BrewOrder?
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("orders")
+}
+
+model Brew {
+  id                    String      @id @default(uuid()) @db.Uuid
+  beanId                String      @map("bean_id") @db.Uuid
+  recipeId              String      @map("recipe_id") @db.Uuid
+  grinderId             String      @map("grinder_id") @db.Uuid
+  dripperId             String      @map("dripper_id") @db.Uuid
+  beanName              String      @map("bean_name")
+  recipeName            String      @map("recipe_name")
+  grinderName           String      @map("grinder_name")
+  dripperName           String      @map("dripper_name")
+  servings              Decimal     @db.Decimal(8, 2)
+  coffeeGrams           Decimal     @map("coffee_grams") @db.Decimal(8, 1)
+  totalWaterGrams       Decimal     @map("total_water_grams") @db.Decimal(8, 1)
+  grindSetting          Decimal     @map("grind_setting") @db.Decimal(8, 1)
+  waterTemperature      Decimal     @map("water_temperature") @db.Decimal(5, 1)
+  lastPourTargetSeconds Int?        @map("last_pour_target_seconds")
+  drawdownTargetSeconds Int?        @map("drawdown_target_seconds")
+  startedAt             DateTime    @default(now()) @map("started_at") @db.Timestamptz(3)
+  completedAt           DateTime?   @map("completed_at") @db.Timestamptz(3)
+  drawdownSeconds       Int?        @map("drawdown_seconds")
+  note                  String?
+  bean                  Bean        @relation(fields: [beanId], references: [id], onDelete: Restrict)
+  recipe                Recipe      @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  grinder               Grinder     @relation(fields: [grinderId], references: [id], onDelete: Restrict)
+  dripper               Dripper     @relation(fields: [dripperId], references: [id], onDelete: Restrict)
+  pours                 BrewPour[]
+  orders                BrewOrder[]
+
+  @@map("brews")
+}
+
+model BrewPour {
+  id           String  @id @default(uuid()) @db.Uuid
+  brewId       String  @map("brew_id") @db.Uuid
+  position     Int
+  startSeconds Int     @map("start_seconds")
+  waterGrams   Decimal @map("water_grams") @db.Decimal(8, 1)
+  note         String?
+  brew         Brew    @relation(fields: [brewId], references: [id], onDelete: Restrict)
+
+  @@unique([brewId, position])
+  @@map("brew_pours")
+}
+
+model BrewOrder {
+  brewId  String @map("brew_id") @db.Uuid
+  orderId String @unique @map("order_id") @db.Uuid
+  brew    Brew   @relation(fields: [brewId], references: [id], onDelete: Restrict)
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@id([brewId, orderId])
+  @@map("brew_orders")
+}
