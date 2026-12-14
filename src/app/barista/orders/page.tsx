@@ -37,13 +37,12 @@ export default async function OrdersPage() {
     redirect("/login");
   }
 
-  const orders = await getPendingOrders(prisma);
-
-  const beans = await getAvailableBeans(prisma);
-
-  const activeBrew = await getCurrentBrew(prisma);
-
-  const options = await getBrewOptions(prisma);
+  const [orders, beans, activeBrew, options] = await Promise.all([
+    getPendingOrders(prisma),
+    getAvailableBeans(prisma),
+    getCurrentBrew(prisma),
+    getBrewOptions(prisma),
+  ]);
 
   return (
     <main className="min-h-[calc(100dvh-64px)] px-6 pt-8 pb-[60px] max-[767px]:min-h-[calc(100dvh-56px)] max-[767px]:px-4 max-[767px]:pt-[22px] max-[767px]:pb-9">

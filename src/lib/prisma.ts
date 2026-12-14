@@ -36,7 +36,7 @@ export const prisma =
   new PrismaClient({
     adapter: new PrismaPg({
       connectionString: databaseUrl,
-      max: 1,
+      max: 3,
       ...(databaseCaCert
         ? { ssl: { ca: databaseCaCert, rejectUnauthorized: true } }
         : {}),

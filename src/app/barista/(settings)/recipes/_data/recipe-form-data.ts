@@ -12,11 +12,11 @@ export async function getRecipeFormData(
   prisma: PrismaClient,
   id: bigint | null,
 ) {
-  const recipe = id ? await getRecipe(prisma, id) : null;
-
-  const grinders = await getAvailableGrinders(prisma);
-
-  const grinderId = id ? null : await getDefaultGrinderId(prisma);
+  const [recipe, grinders, grinderId] = await Promise.all([
+    id ? getRecipe(prisma, id) : null,
+    getAvailableGrinders(prisma),
+    id ? null : getDefaultGrinderId(prisma),
+  ]);
 
   const defaultAvailable = grinders.some((grinder) => grinder.id === grinderId);
 

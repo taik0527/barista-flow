@@ -10,13 +10,12 @@ import { getAvailableRecipes } from "@/usecase/recipe/get-available-recipes";
  * 注文画面で指定できる抽出条件を組み立てる。
  */
 export async function getBrewOptions(prisma: PrismaClient) {
-  const recipes = await getAvailableRecipes(prisma);
-
-  const grinders = await getAvailableGrinders(prisma);
-
-  const drippers = await getAvailableDrippers(prisma);
-
-  const settings = await getDefaultEquipment(prisma);
+  const [recipes, grinders, drippers, settings] = await Promise.all([
+    getAvailableRecipes(prisma),
+    getAvailableGrinders(prisma),
+    getAvailableDrippers(prisma),
+    getDefaultEquipment(prisma),
+  ]);
 
   const defaultGrinderId = settings?.grinderId ?? null;
 
