@@ -13,8 +13,6 @@ import { BrewResultForm } from "./_components/brew-result-form";
 
 export const metadata: Metadata = { title: "抽出完了" };
 
-export const instant = false;
-
 /**
  * 完成した抽出の記録を表示する。
  */

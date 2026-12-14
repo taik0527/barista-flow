@@ -14,8 +14,6 @@ import { getRecipes } from "@/usecase/recipe/get-recipes";
 
 export const metadata: Metadata = { title: "レシピ" };
 
-export const instant = false;
-
 /**
  * レシピ一覧と登録・編集画面を表示する。
  */

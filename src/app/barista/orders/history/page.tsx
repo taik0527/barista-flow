@@ -11,8 +11,6 @@ import { getOrderHistory } from "@/usecase/order/get-order-history";
 
 export const metadata: Metadata = { title: "注文履歴" };
 
-export const instant = false;
-
 const dateFormatter = new Intl.DateTimeFormat("ja-JP", {
   timeZone: "Asia/Tokyo",
   year: "numeric",

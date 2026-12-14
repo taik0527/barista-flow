@@ -21,8 +21,6 @@ import { getBrewHistoryDetail } from "@/usecase/brew/history/get-brew-history-de
 
 export const metadata: Metadata = { title: "抽出履歴" };
 
-export const instant = false;
-
 const dateFormatter = new Intl.DateTimeFormat("ja-JP", {
   timeZone: "Asia/Tokyo",
   year: "numeric",

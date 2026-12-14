@@ -12,8 +12,6 @@ import { BrewScreen } from "./_components/brew-screen";
 
 export const metadata: Metadata = { title: "抽出" };
 
-export const instant = false;
-
 /**
  * 指定された抽出中のタイマーを表示する。
  */

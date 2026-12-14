@@ -5,9 +5,7 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 
-import { PageLoading } from "@/app/_components/page-loading";
 import { requireBarista } from "@/lib/auth/require-barista";
 import { getCurrentBrew } from "@/usecase/brew/progress/get-current-brew";
 import { getAvailableBeans } from "@/usecase/bean/get-available-beans";
@@ -30,7 +28,7 @@ const orderTimeFormatter = new Intl.DateTimeFormat("ja-JP", {
 /**
  * 注文画面のデータを取得して表示する。
  */
-async function OrdersContent() {
+export default async function OrdersPage() {
   await io();
 
   try {
@@ -73,16 +71,5 @@ async function OrdersContent() {
         }))}
       />
     </main>
-  );
-}
-
-/**
- * 受付済みの注文一覧を表示する。
- */
-export default function OrdersPage() {
-  return (
-    <Suspense fallback={<PageLoading />}>
-      <OrdersContent />
-    </Suspense>
   );
 }

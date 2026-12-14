@@ -20,8 +20,6 @@ import { getBeans } from "@/usecase/bean/get-beans";
 
 export const metadata: Metadata = { title: "豆" };
 
-export const instant = false;
-
 /**
  * 豆の管理画面を表示する。
  */

@@ -13,8 +13,6 @@ import { getRecipeFormData } from "@/app/barista/(settings)/recipes/_data/recipe
 
 export const metadata: Metadata = { title: "レシピを編集" };
 
-export const instant = false;
-
 /**
  * 指定されたレシピの編集画面を表示する。
  */

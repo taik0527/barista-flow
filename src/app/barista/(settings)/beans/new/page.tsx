@@ -8,8 +8,6 @@ import { BeanFormPage } from "../_components/bean-form-page";
 
 export const metadata: Metadata = { title: "豆を登録" };
 
-export const instant = false;
-
 /**
  * 豆の登録画面を表示する。
  */
