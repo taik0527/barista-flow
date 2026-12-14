@@ -13,8 +13,6 @@ import { getBean } from "@/usecase/bean/get-bean";
 
 export const metadata: Metadata = { title: "豆を編集" };
 
-export const instant = false;
-
 /**
  * 指定された豆の編集画面を表示する。
  */

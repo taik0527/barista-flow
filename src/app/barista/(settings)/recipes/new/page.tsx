@@ -11,8 +11,6 @@ import { getRecipeFormData } from "@/app/barista/(settings)/recipes/_data/recipe
 
 export const metadata: Metadata = { title: "レシピを登録" };
 
-export const instant = false;
-
 /**
  * レシピの登録画面を表示する。
  */

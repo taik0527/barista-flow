@@ -5,9 +5,7 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 
-import { PageLoading } from "@/app/_components/page-loading";
 import { requireBarista } from "@/lib/auth/require-barista";
 import { getBrewHistory } from "@/usecase/brew/history/get-brew-history";
 
@@ -26,7 +24,7 @@ const dateFormatter = new Intl.DateTimeFormat("ja-JP", {
 /**
  * 抽出履歴のデータを取得して表示する。
  */
-async function BrewHistoryContent() {
+export default async function BrewHistoryPage() {
   await io();
 
   try {
@@ -73,16 +71,5 @@ async function BrewHistoryContent() {
         </ul>
       </section>
     </main>
-  );
-}
-
-/**
- * 抽出履歴を表示する。
- */
-export default function BrewHistoryPage() {
-  return (
-    <Suspense fallback={<PageLoading />}>
-      <BrewHistoryContent />
-    </Suspense>
   );
 }

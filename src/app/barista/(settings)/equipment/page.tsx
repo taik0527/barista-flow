@@ -12,8 +12,6 @@ import { EquipmentForm } from "./_components/equipment-form";
 
 export const metadata: Metadata = { title: "器具" };
 
-export const instant = false;
-
 /**
  * グラインダーとドリッパーの管理画面を表示する。
  */
