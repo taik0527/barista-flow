@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+:root {
+  --font-app:
+    -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", sans-serif;
+  --font-display: Georgia, "Hiragino Mincho ProN", serif;
+}

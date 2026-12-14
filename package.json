@@ -4,28 +4,42 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build --webpack",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run --passWithNoTests",
-    "test:watch": "vitest"
+    "test:integration": "node scripts/test-integration.mjs",
+    "storage:setup": "node scripts/setup-bean-images.mjs",
+    "test:watch": "vitest",
+    "test:e2e": "exec node scripts/test-e2e.mjs",
+    "test:e2e:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install --only-shell chromium"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "dotenv": "^18.0.10",
     "next": "16.5.1",
     "pg": "^8.23.1",
     "prisma": "^7.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
+  },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
@@ -35,6 +49,7 @@
     "supabase": "^3.6.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }
 }
