@@ -1,0 +1,161 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { prepareDatabase } from "./support/database";
+
+const email = process.env.E2E_EMAIL;
+
+const password = process.env.E2E_PASSWORD;
+
+if (!email || !password) {
+  throw new Error("テスト用の認証情報がありません。");
+}
+
+/**
+ * 未ログインからバリスタとしてログインする。
+ */
+async function login(page: Page) {
+  await page.goto("/barista/orders");
+
+  await expect(page).toHaveURL(/\/login/);
+
+  await page.getByLabel("メールアドレス").fill(email!);
+
+  await page.getByLabel("パスワード").fill(password!);
+
+  await page.getByRole("button", { name: "ログイン" }).click();
+
+  await expect(page).toHaveURL(/\/barista\/orders$/);
+
+  await expect(page.getByRole("heading", { name: "注文一覧" })).toBeVisible();
+}
+
+/**
+ * メニューから指定したバリスタ画面に移動する。
+ */
+async function navigate(page: Page, label: string) {
+  const menu = page.getByRole("button", { name: "メニューを開く" });
+
+  const mobile = await menu.isVisible();
+
+  if (mobile) {
+    await menu.click();
+  }
+
+  await page
+    .getByRole("navigation", { name: "メインメニュー" })
+    .getByRole("link", { name: label, exact: true })
+    .click();
+}
+
+/**
+ * テスト用の豆を選択して注文を1件追加する。
+ */
+async function addOrder(page: Page) {
+  await page.getByRole("button", { name: "注文を追加する" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "注文を追加する" });
+
+  await dialog.getByRole("radio", { name: /テストブレンド/ }).check();
+
+  await dialog.getByRole("button", { name: "注文を追加する" }).click();
+
+  await expect(dialog).not.toBeVisible();
+
+  await expect(
+    page.getByRole("checkbox", { name: /テストブレンド/ }),
+  ).toBeVisible();
+}
+
+test.beforeEach(async () => {
+  await prepareDatabase();
+});
+
+test("注文から抽出を完成し、おすすめと履歴を確認する", async ({ page }) => {
+  await login(page);
+
+  await addOrder(page);
+
+  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
+
+  const startBrew = page.getByRole("button", { name: "1件の注文を抽出する" });
+
+  await expect(startBrew).toBeEnabled();
+
+  await page.locator('input[name="grind"]').fill("6.5");
+
+  await page.locator('input[name="temperature"]').fill("90");
+
+  await startBrew.click();
+
+  await expect(page).toHaveURL(/\/barista\/brews\/\d+\/active$/);
+
+  await expect(page.getByRole("button", { name: "スタート" })).toBeVisible();
+
+  await page.reload();
+
+  await expect(page.getByRole("button", { name: "スタート" })).toBeVisible();
+
+  await page.getByRole("button", { name: "スタート" }).click();
+
+  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+
+  await page.getByRole("button", { name: "完成", exact: true }).click();
+
+  await expect(page.getByRole("heading", { name: "抽出完了" })).toBeVisible();
+
+  await page.getByLabel("メモ").fill("甘みがあっておいしい");
+
+  await page
+    .getByRole("checkbox", { name: "この豆のおすすめレシピに登録する" })
+    .check();
+
+  await page.getByRole("button", { name: "保存して注文一覧に戻る" }).click();
+
+  await expect(page).toHaveURL(/\/barista\/orders$/);
+
+  await expect(page.getByText("受付済みの注文はありません。")).toBeVisible();
+
+  await navigate(page, "注文履歴");
+
+  await expect(page.getByRole("heading", { name: "注文履歴" })).toBeVisible();
+
+  await expect(page.getByText("完成", { exact: false })).toBeVisible();
+
+  await navigate(page, "抽出履歴");
+
+  await expect(page.getByRole("heading", { name: "抽出履歴" })).toBeVisible();
+
+  await page.getByRole("link", { name: /テストブレンド/ }).click();
+
+  await expect(page.getByText("甘みがあっておいしい")).toBeVisible();
+
+  await navigate(page, "注文一覧");
+
+  await addOrder(page);
+
+  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
+
+  await expect(page.locator('input[name="grind"]')).toHaveValue("6.5");
+
+  await expect(page.locator('input[name="temperature"]')).toHaveValue("90");
+
+  await expect(
+    page.getByText("おすすめ", { exact: true }).first(),
+  ).toBeVisible();
+});
+
+test("注文をキャンセルし、注文履歴で確認する", async ({ page }) => {
+  await login(page);
+
+  await addOrder(page);
+
+  await page.getByRole("button", { name: /注文 \d+ をキャンセル/ }).click();
+
+  await expect(page.getByText("受付済みの注文はありません。")).toBeVisible();
+
+  await navigate(page, "注文履歴");
+
+  await expect(page.getByText("キャンセル", { exact: false })).toBeVisible();
+
+  await expect(page.getByText(/テストブレンド/)).toBeVisible();
+});
