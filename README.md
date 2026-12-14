@@ -64,6 +64,8 @@
 
 アプリのスキーマ変更は `prisma/migrations` で管理する。既存DBにマイグレーションを適用するときは、接続先・変更内容・アプリとの互換性を確認する。
 
+本番アプリからSupabaseに接続する場合は、トランザクションプーラーのURLを `DATABASE_URL` に、SupabaseのCA証明書のPEM形式の内容を `DATABASE_CA_CERT` に設定する。証明書を使う場合、`DATABASE_URL` に `sslmode` や `sslrootcert` などのSSL設定を含めない。Prisma Migrateの実行時は別途セッションプーラーまたは直接接続のURLを使い、証明書を検証する。
+
 [初期マイグレーション](prisma/migrations/00000000000000_init/migration.sql)には、Prismaスキーマからの自動生成だけでは再現されないRLS、普段使いの器具設定を1件に制限する制約、品種配列の `NOT NULL` 制約も含めている。マイグレーションを再生成・整理するときは、これらも維持する。
 
 ### 認証とデータへのアクセス
