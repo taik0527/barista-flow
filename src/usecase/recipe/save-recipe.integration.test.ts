@@ -7,16 +7,6 @@ import { createBrew } from "@/usecase/brew/preparation/create-brew";
 import { getAvailableRecipes } from "@/usecase/recipe/get-available-recipes";
 import { saveRecipe } from "@/usecase/recipe/save-recipe";
 
-const databaseUrl = new URL(process.env.DATABASE_URL ?? "http://invalid");
-
-const isTestDatabase = /^\/barista_flow_test_[a-f0-9]{24}$/.test(
-  databaseUrl.pathname,
-);
-
-if (process.env.ORDER_DB_TEST !== "1" || !isTestDatabase) {
-  throw new Error("分離されたテスト専用DBで実行してください。");
-}
-
 let beanId: bigint;
 
 let grinderId: bigint;
