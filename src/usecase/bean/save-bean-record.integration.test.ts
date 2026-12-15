@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 
-import { prisma } from "@/test/prisma";
+import { prisma } from "@test/integration/prisma";
 import { createPendingOrder } from "@/usecase/order/create-pending-order";
 import { saveBeanRecord } from "@/usecase/bean/save-bean-record";
 

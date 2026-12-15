@@ -71,6 +71,14 @@ const eslintConfig = defineConfig([
         { type: "lib", pattern: "src/lib" },
         { type: "prisma-client", pattern: "src/generated/prisma" },
         { type: "generated", pattern: "src/generated" },
+        { type: "test-support", pattern: "test" },
+      ],
+      "boundaries/files": [
+        { category: "source", pattern: "src/**/*.{js,jsx,ts,tsx,mjs,mts}" },
+        {
+          category: "test",
+          pattern: "**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts}",
+        },
       ],
     },
     rules: {
@@ -80,6 +88,14 @@ const eslintConfig = defineConfig([
           default: "allow",
           checkAllOrigins: true,
           policies: [
+            {
+              from: {
+                file: { categories: { anyOf: ["source"], noneOf: ["test"] } },
+              },
+              disallow: { to: { element: { type: "test-support" } } },
+              message:
+                "アプリの実装からテスト専用コードに依存しないでください。",
+            },
             {
               from: { element: { type: "domain" } },
               disallow: {

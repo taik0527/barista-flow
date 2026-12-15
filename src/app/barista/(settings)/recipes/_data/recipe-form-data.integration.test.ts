@@ -1,6 +1,6 @@
 import { afterAll, expect, it } from "vitest";
 
-import { prisma } from "@/test/prisma";
+import { prisma } from "@test/integration/prisma";
 import { getRecipeFormData } from "./recipe-form-data";
 
 const databaseUrl = new URL(process.env.DATABASE_URL ?? "http://invalid");

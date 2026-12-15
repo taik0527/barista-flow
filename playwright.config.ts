@@ -29,7 +29,7 @@ if (
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./test/e2e",
   testMatch: "**/*.spec.ts",
   workers: 1,
   fullyParallel: false,

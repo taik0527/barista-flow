@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { recipeSchema } from "@/domain/recipe/recipe";
-import { prisma } from "@/test/prisma";
+import { prisma } from "@test/integration/prisma";
 import { createBrew } from "@/usecase/brew/preparation/create-brew";
 import { getAvailableRecipes } from "@/usecase/recipe/get-available-recipes";
 import { saveRecipe } from "@/usecase/recipe/save-recipe";

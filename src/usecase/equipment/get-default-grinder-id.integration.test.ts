@@ -1,6 +1,6 @@
 import { afterAll, expect, it } from "vitest";
 
-import { prisma } from "@/test/prisma";
+import { prisma } from "@test/integration/prisma";
 
 import { getDefaultGrinderId } from "./get-default-grinder-id";
 
