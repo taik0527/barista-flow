@@ -149,12 +149,12 @@ export function BrewSettings({
   const grind =
     grindOverride?.key === combinationKey
       ? grindOverride.value
-      : defaults.grind;
+      : (defaults.grind?.toString() ?? "");
 
   const temperature =
     temperatureOverride?.key === combinationKey
       ? temperatureOverride.value
-      : defaults.temperature;
+      : (defaults.temperature?.toString() ?? "");
 
   return (
     <aside

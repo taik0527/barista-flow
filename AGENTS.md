@@ -58,6 +58,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - `safeParse`・`safeParseAsync` の結果を変数に入れるときは、`beanIdParsed` のように検証対象の名前を `Parsed` で終える。成功後の `data` は必要に応じて値を表す名前で取り出し、1回しか使わない値を変数に取り出すことは強制しない。
 - アプリのテーブルIDをURLやフォームなどから受け取る場合は、`src/schema/id.ts` の `idSchema` で検証して `bigint` に変換する。IDをJavaScriptの `number` に変換しない。
 - テーブルIDは `domain`・`usecase` では `bigint` で扱う。フォームやURLなどで文字列が必要な場合は、その利用箇所の境界で変換する。
+- `usecase` の戻り値は、数値を原則 `number`、日時を `Date`、テーブルIDを `bigint` で扱う。厳密な精度が必要な数値は理由を明確にしたうえで `Decimal` を返してよい。画面表示やフォームなどで別の形式が必要な場合は `app` 側で変換する。
 
 ### 画面デザイン
 

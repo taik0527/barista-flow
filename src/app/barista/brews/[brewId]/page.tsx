@@ -62,19 +62,19 @@ export default async function BrewDetailPage({
           </div>
           <div>
             <dt>豆の量</dt>
-            <dd>{brew.coffeeGrams.toString()} g</dd>
+            <dd>{brew.coffeeGrams} g</dd>
           </div>
           <div>
             <dt>注湯量</dt>
-            <dd>{brew.totalWaterGrams.toString()} g</dd>
+            <dd>{brew.totalWaterGrams} g</dd>
           </div>
           <div>
             <dt>挽き目</dt>
-            <dd>{brew.grindSetting.toString()}</dd>
+            <dd>{brew.grindSetting}</dd>
           </div>
           <div>
             <dt>湯温</dt>
-            <dd>{brew.waterTemperature.toString()} ℃</dd>
+            <dd>{brew.waterTemperature} ℃</dd>
           </div>
           <div>
             <dt>グラインダー</dt>

@@ -25,7 +25,7 @@ export async function getRecommendation(
 
   return {
     recipeId: recommendation.recipeId,
-    grind: recommendation.grindSetting.toString(),
-    temperature: recommendation.waterTemperature.toString(),
+    grind: recommendation.grindSetting.toNumber(),
+    temperature: recommendation.waterTemperature.toNumber(),
   };
 }

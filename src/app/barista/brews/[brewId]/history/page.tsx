@@ -110,15 +110,15 @@ export default async function BrewHistoryDetailPage({
             </div>
             <div>
               <dt>杯数</dt>
-              <dd>{brew.servings.toString()}杯分</dd>
+              <dd>{brew.servings}杯分</dd>
             </div>
             <div>
               <dt>豆量</dt>
-              <dd>{brew.coffeeGrams.toString()} g</dd>
+              <dd>{brew.coffeeGrams} g</dd>
             </div>
             <div>
               <dt>注湯量</dt>
-              <dd>{brew.totalWaterGrams.toString()} g</dd>
+              <dd>{brew.totalWaterGrams} g</dd>
             </div>
             <div>
               <dt>グラインダー</dt>
@@ -126,7 +126,7 @@ export default async function BrewHistoryDetailPage({
             </div>
             <div>
               <dt>挽き目</dt>
-              <dd>{brew.grindSetting.toString()}</dd>
+              <dd>{brew.grindSetting}</dd>
             </div>
             <div>
               <dt>ドリッパー</dt>
@@ -134,7 +134,7 @@ export default async function BrewHistoryDetailPage({
             </div>
             <div>
               <dt>湯温</dt>
-              <dd>{brew.waterTemperature.toString()} ℃</dd>
+              <dd>{brew.waterTemperature} ℃</dd>
             </div>
             <div>
               <dt>注ぎ終わりの目安</dt>
@@ -177,7 +177,7 @@ export default async function BrewHistoryDetailPage({
                   <span>
                     {pour.position}投目　{formatTime(pour.startSeconds)}
                   </span>
-                  <strong>{pour.waterGrams.toString()} g</strong>
+                  <strong>{pour.waterGrams} g</strong>
                 </div>
                 {pour.note && (
                   <p className="mt-1 mb-0 text-sm whitespace-pre-wrap text-[#806b5a]">

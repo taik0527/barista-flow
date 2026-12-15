@@ -32,16 +32,18 @@ export function RecipeForm({
 
   const [name, setName] = useState(recipe?.name ?? "");
 
-  const [coffee, setCoffee] = useState(recipe?.coffeeGrams ?? "");
+  const [coffee, setCoffee] = useState(recipe?.coffeeGrams.toString() ?? "");
 
   const [grinder, setGrinder] = useState(
     recipe?.defaultGrinderId ?? defaultGrinderId,
   );
 
-  const [grind, setGrind] = useState(recipe?.defaultGrindSetting ?? "");
+  const [grind, setGrind] = useState(
+    recipe?.defaultGrindSetting.toString() ?? "",
+  );
 
   const [temperature, setTemperature] = useState(
-    recipe?.defaultWaterTemperature ?? "",
+    recipe?.defaultWaterTemperature.toString() ?? "",
   );
 
   const [lastPour, setLastPour] = useState(
@@ -56,7 +58,7 @@ export function RecipeForm({
     recipe?.pours.map((pour) => ({
       key: pour.id,
       start: String(pour.startSeconds),
-      grams: pour.waterGrams,
+      grams: pour.waterGrams.toString(),
       note: pour.note ?? "",
     })) ?? [{ key: "initial", start: "0", grams: "", note: "" }],
   );

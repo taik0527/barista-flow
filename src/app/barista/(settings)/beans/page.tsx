@@ -111,7 +111,7 @@ export default async function BeansPage() {
                       aria-label={`${bean.name}を編集`}
                       href={{
                         pathname: "/barista/beans/edit",
-                        query: { id: bean.id },
+                        query: { id: bean.id.toString() },
                       }}
                     >
                       編集

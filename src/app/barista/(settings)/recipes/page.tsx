@@ -52,18 +52,17 @@ export default async function RecipesPage() {
                   <span>{recipe.isActive ? "使用中" : "使用終了"}</span>
                 </div>
                 <p className="mt-2 text-[12px] text-[#806b5a]">
-                  豆 {recipe.coffeeGrams.toString()} g ・ 湯量{" "}
+                  豆 {recipe.coffeeGrams} g ・ 湯量{" "}
                   {recipe.pours.reduce(
-                    (total, pour) =>
-                      total + Math.round(pour.waterGrams.toNumber() * 10),
+                    (total, pour) => total + Math.round(pour.waterGrams * 10),
                     0,
                   ) / 10}{" "}
                   g
                 </p>
                 <p className="mt-2 text-[12px] text-[#806b5a]">
                   初期条件：{recipe.defaultGrinder.name}{" "}
-                  {recipe.defaultGrindSetting.toString()} ・{" "}
-                  {recipe.defaultWaterTemperature.toString()} ℃
+                  {recipe.defaultGrindSetting} ・{" "}
+                  {recipe.defaultWaterTemperature} ℃
                 </p>
                 {recipe.lastPourTargetSeconds !== null && (
                   <p className="mt-2 text-[12px] text-[#806b5a]">
@@ -78,8 +77,7 @@ export default async function RecipesPage() {
                 <ol className="my-4 grid list-decimal gap-2 pl-6 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_p]:text-[#806b5a]">
                   {recipe.pours.map((pour) => (
                     <li key={pour.id}>
-                      {formatTime(pour.startSeconds)} /{" "}
-                      {pour.waterGrams.toString()} g
+                      {formatTime(pour.startSeconds)} / {pour.waterGrams} g
                       {pour.note && <p>{pour.note}</p>}
                     </li>
                   ))}
@@ -90,7 +88,7 @@ export default async function RecipesPage() {
                     aria-label={`${recipe.name}を編集`}
                     href={{
                       pathname: "/barista/recipes/edit",
-                      query: { id: recipe.id },
+                      query: { id: recipe.id.toString() },
                     }}
                   >
                     編集

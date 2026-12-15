@@ -49,6 +49,10 @@ export async function getBrewResult(prisma: PrismaClient, id: bigint) {
 
   return {
     ...brew,
+    coffeeGrams: brew.coffeeGrams.toNumber(),
+    totalWaterGrams: brew.totalWaterGrams.toNumber(),
+    grindSetting: brew.grindSetting.toNumber(),
+    waterTemperature: brew.waterTemperature.toNumber(),
     hasRecommendation: recommendation !== null,
     matchesRecommendation:
       recommendation?.recipeId === recipeId &&
