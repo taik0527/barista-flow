@@ -1,5 +1,5 @@
 import { sumGrams } from "./grams";
-import { scaleGrams } from "./scale";
+import { scaleGrams, type Servings } from "./scale";
 
 export type RecipePourAmount = {
   position: number;
@@ -14,7 +14,7 @@ export type RecipePourAmount = {
 export function calculateBrewAmounts<T extends { waterGrams: number }>(
   coffeeGrams: number,
   pours: T[],
-  servings: number,
+  servings: Servings,
 ) {
   const scaledPours = pours.map((pour) => ({
     ...pour,

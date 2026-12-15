@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { prisma } from "@test/integration/prisma";
+import { servingsSchema } from "@/domain/brew/scale";
 import { getCurrentBrew } from "@/usecase/brew/progress/get-current-brew";
 
 import {
@@ -72,7 +73,7 @@ beforeEach(async () => {
     recipeId,
     grinderId,
     dripperId,
-    servings: 1,
+    servings: servingsSchema.parse(1),
     grind: 5,
     temperature: 92,
   };

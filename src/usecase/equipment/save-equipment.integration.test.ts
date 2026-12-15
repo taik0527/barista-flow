@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 
 import { prisma } from "@test/integration/prisma";
+import { servingsSchema } from "@/domain/brew/scale";
 import { createBrew } from "@/usecase/brew/preparation/create-brew";
 import { getAvailableGrinders } from "@/usecase/equipment/get-available-grinders";
 import { getDefaultEquipment } from "@/usecase/equipment/get-default-equipment";
@@ -263,7 +264,7 @@ describe("器具と普段使いの設定", () => {
       recipeId: recipe.id,
       grinderId: grinder.id,
       dripperId: dripper.id,
-      servings: 1,
+      servings: servingsSchema.parse(1),
       grind: 5,
       temperature: 92,
     });
@@ -305,7 +306,7 @@ describe("器具と普段使いの設定", () => {
         recipeId: recipe.id,
         grinderId: grinder.id,
         dripperId: dripper.id,
-        servings: 1,
+        servings: servingsSchema.parse(1),
         grind: 5,
         temperature: 92,
       }),

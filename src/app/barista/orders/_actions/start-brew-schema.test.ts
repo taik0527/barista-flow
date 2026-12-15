@@ -26,3 +26,11 @@ it("抽出開始時もレシピと同じ挽き目と湯温の範囲を受け付�
     startSchema.safeParse({ ...input, temperature: "100.1" }).success,
   ).toBe(false);
 });
+
+it("不正な杯数を受け付けない", () => {
+  expect(startSchema.safeParse({ ...input, servings: 0 }).success).toBe(false);
+
+  expect(startSchema.safeParse({ ...input, servings: 1.234 }).success).toBe(
+    false,
+  );
+});

@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { prisma } from "@test/integration/prisma";
+import { servingsSchema } from "@/domain/brew/scale";
 import { idSchema } from "@/schema/id";
 import { getAvailableBeans } from "@/usecase/bean/get-available-beans";
 import { getPendingOrders } from "@/usecase/order/get-pending-orders";
@@ -206,7 +207,7 @@ describe("注文受付とキャンセル", () => {
       recipeId,
       grinderId,
       dripperId,
-      servings: 1.5,
+      servings: servingsSchema.parse(1.5),
       grind: 5,
       temperature: 92,
     };
@@ -271,7 +272,7 @@ describe("注文受付とキャンセル", () => {
           recipeId,
           grinderId,
           dripperId,
-          servings: 1,
+          servings: servingsSchema.parse(1),
           grind: 5,
           temperature: 92,
         }),
