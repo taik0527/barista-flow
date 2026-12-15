@@ -1,7 +1,10 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import boundaries from "eslint-plugin-boundaries";
 import prettier from "eslint-config-prettier/flat";
+
+const sourceFiles = "**/*.{js,jsx,ts,tsx,mjs,mts}";
 
 const prohibitedActionState = [
   {
@@ -30,10 +33,9 @@ const eslintConfig = defineConfig([
     "src/generated/**",
   ]),
   {
-    files: ["**/*.{js,jsx,ts,tsx,mjs,mts}"],
+    files: [sourceFiles],
     rules: {
       eqeqeq: ["error", "always"],
-      curly: ["error", "all"],
       "no-console": "error",
       "no-debugger": "error",
       "no-restricted-syntax": ["error", ...prohibitedActionState],
@@ -58,95 +60,84 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["src/usecase/**/*.{js,jsx,ts,tsx,mjs,mts}"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "next",
-                "next/**",
-                "server-only",
-                "@supabase/*",
-                "pg",
-                "@/app",
-                "@/app/**",
-                "**/app/**",
-                "@/infra/**",
-                "**/infra/**",
-                "@/server/**",
-                "**/server/**",
-              ],
-              message:
-                "usecaseからNext.js・Supabaseやアプリの実装に依存しないでください。",
-            },
-            {
-              regex: "(^|/)lib(?:$|/)",
-              message:
-                "usecaseからlibを直接importせず、必要なPrisma Clientなどを注入してください。",
-            },
-            {
-              regex: "(^|/)generated(?:$|/(?!prisma(?:/|$)))",
-              message:
-                "usecaseからはPrisma以外の生成コードに依存しないでください。",
-            },
-          ],
-        },
+    files: ["src/**/*.{js,jsx,ts,tsx,mjs,mts}"],
+    plugins: { boundaries },
+    settings: {
+      "import/resolver": { typescript: true },
+      "boundaries/elements": [
+        { type: "domain", pattern: "src/domain" },
+        { type: "usecase", pattern: "src/usecase" },
+        { type: "app", pattern: "src/app" },
+        { type: "lib", pattern: "src/lib" },
+        { type: "prisma-client", pattern: "src/generated/prisma" },
+        { type: "generated", pattern: "src/generated" },
       ],
     },
-  },
-  {
-    files: ["src/domain/**/*.{js,jsx,ts,tsx,mjs,mts}"],
     rules: {
-      "no-restricted-imports": [
+      "boundaries/dependencies": [
         "error",
         {
-          patterns: [
+          default: "allow",
+          checkAllOrigins: true,
+          policies: [
             {
-              group: [
-                "next",
-                "next/**",
-                "server-only",
-                "@prisma/*",
-                "@supabase/*",
-                "prisma",
-                "pg",
-                "@/app",
-                "@/app/**",
-                "**/app/**",
-                "@/lib",
-                "@/lib/**",
-                "**/lib/**",
-                "@/generated",
-                "@/generated/**",
-                "**/generated/**",
-                "@/infra/**",
-                "**/infra/**",
-                "@/server/**",
-                "**/server/**",
-                "@/usecase",
-                "@/usecase/**",
-                "**/usecase/**",
-              ],
+              from: { element: { type: "domain" } },
+              disallow: {
+                to: {
+                  element: {
+                    types: {
+                      anyOf: [
+                        "app",
+                        "usecase",
+                        "lib",
+                        "generated",
+                        "prisma-client",
+                      ],
+                    },
+                  },
+                },
+              },
               message:
-                "domainは外部サービス・アプリ・usecaseに依存しないでください。",
+                "domainからアプリ・usecase・libや生成コードに依存しないでください。",
             },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: ["src/lib/**/*.{js,jsx,ts,tsx,mjs,mts}"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
             {
-              name: "server-only",
+              from: { element: { type: "usecase" } },
+              disallow: {
+                to: {
+                  element: { types: { anyOf: ["app", "lib", "generated"] } },
+                },
+              },
+              message:
+                "usecaseからアプリやlibに依存せず、必要な依存を注入してください。",
+            },
+            {
+              from: { element: { types: { anyOf: ["domain", "usecase"] } } },
+              disallow: {
+                to: {
+                  module: {
+                    source: [
+                      "next",
+                      "next/**",
+                      "server-only",
+                      "@supabase/*",
+                      "pg",
+                    ],
+                  },
+                },
+              },
+              message:
+                "domain・usecaseからNext.jsやSupabaseに依存しないでください。",
+            },
+            {
+              from: { element: { type: "domain" } },
+              disallow: {
+                to: { module: { source: ["@prisma/*", "prisma"] } },
+              },
+              message: "domainからPrismaに依存しないでください。",
+            },
+            {
+              from: { element: { type: "lib" } },
+              disallow: { to: { module: { source: "server-only" } } },
               message: "libからserver-onlyをimportしないでください。",
             },
           ],
@@ -170,8 +161,9 @@ const eslintConfig = defineConfig([
     },
   },
   prettier,
+  // Prettierが無効化するcurlyを再度有効にする。
   {
-    files: ["**/*.{js,jsx,ts,tsx,mjs,mts}"],
+    files: [sourceFiles],
     rules: { curly: ["error", "all"] },
   },
 ]);
