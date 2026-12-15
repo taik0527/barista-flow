@@ -20,5 +20,5 @@ export async function startTimer(prisma: PrismaClient, id: bigint) {
     throw new Error("抽出タイマーを開始できませんでした。");
   }
 
-  return { startedAt: brew.startedAt.toISOString() };
+  return { startedAt: brew.startedAt };
 }

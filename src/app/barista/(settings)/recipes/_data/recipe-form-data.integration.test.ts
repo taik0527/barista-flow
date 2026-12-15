@@ -61,12 +61,12 @@ it("登録画面は普段使いを初期選択し、編集画面は注湯手順�
     id: recipe.id.toString(),
     name: "編集テストレシピ",
     isActive: false,
-    coffeeGrams: "14.5",
+    coffeeGrams: 14.5,
     defaultGrinderId: grinder.id.toString(),
-    defaultGrindSetting: "5.5",
-    defaultWaterTemperature: "92",
+    defaultGrindSetting: 5.5,
+    defaultWaterTemperature: 92,
     lastPourTargetSeconds: 90,
     drawdownTargetSeconds: 120,
-    pours: [{ startSeconds: 5, waterGrams: "50.1", note: "蒸らす" }],
+    pours: [{ startSeconds: 5, waterGrams: 50.1, note: "蒸らす" }],
   });
 });

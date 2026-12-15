@@ -43,6 +43,6 @@ export async function finishBrew(
       data: { status: "COMPLETED" },
     });
 
-    return { completedAt: completedAt.toISOString() };
+    return { completedAt };
   });
 }

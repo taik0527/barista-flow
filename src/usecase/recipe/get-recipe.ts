@@ -30,15 +30,12 @@ export async function getRecipe(prisma: PrismaClient, id: bigint) {
 
   return {
     ...recipe,
-    id: recipe.id,
-    defaultGrinderId: recipe.defaultGrinderId,
-    coffeeGrams: recipe.coffeeGrams.toString(),
-    defaultGrindSetting: recipe.defaultGrindSetting.toString(),
-    defaultWaterTemperature: recipe.defaultWaterTemperature.toString(),
+    coffeeGrams: recipe.coffeeGrams.toNumber(),
+    defaultGrindSetting: recipe.defaultGrindSetting.toNumber(),
+    defaultWaterTemperature: recipe.defaultWaterTemperature.toNumber(),
     pours: recipe.pours.map((pour) => ({
       ...pour,
-      id: pour.id,
-      waterGrams: pour.waterGrams.toString(),
+      waterGrams: pour.waterGrams.toNumber(),
     })),
   };
 }

@@ -1,6 +1,6 @@
 import { sumGrams } from "./grams";
 
-export type Pour = { startSeconds: number; grams: number; note: string };
+export type Pour = { startSeconds: number; grams: number; note: string | null };
 
 /**
  * 経過時間に対応する注湯と累計量を求める。

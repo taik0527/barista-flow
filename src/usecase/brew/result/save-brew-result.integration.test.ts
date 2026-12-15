@@ -107,8 +107,8 @@ describe("抽出結果とおすすめの保存", () => {
 
     expect(await getRecommendation(prisma, key)).toEqual({
       recipeId,
-      grind: "5.5",
-      temperature: "91",
+      grind: 5.5,
+      temperature: 91,
     });
 
     expect((await getBrewResult(prisma, brewId))?.matchesRecommendation).toBe(
@@ -149,14 +149,18 @@ describe("抽出結果とおすすめの保存", () => {
     expect(await getBrewResult(prisma, next.id)).toMatchObject({
       hasRecommendation: true,
       matchesRecommendation: false,
+      coffeeGrams: 14,
+      totalWaterGrams: 224,
+      grindSetting: 6,
+      waterTemperature: 90,
     });
 
     await saveBrewResult(prisma, next.id, "次のメモ", true);
 
     expect(await getRecommendation(prisma, key)).toEqual({
       recipeId,
-      grind: "6",
-      temperature: "90",
+      grind: 6,
+      temperature: 90,
     });
 
     expect(await prisma.recommendation.count({ where: key })).toBe(1);
@@ -209,8 +213,8 @@ describe("抽出結果とおすすめの保存", () => {
 
     expect(await getRecommendation(prisma, key)).toEqual({
       recipeId: recipe.id,
-      grind: "7",
-      temperature: "88",
+      grind: 7,
+      temperature: 88,
     });
 
     expect(await prisma.recommendation.count({ where: key })).toBe(1);

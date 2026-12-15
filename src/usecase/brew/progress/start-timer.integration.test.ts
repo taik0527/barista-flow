@@ -81,6 +81,14 @@ it("手動開始まで待機し、開始時刻を維持して完成する", asyn
 
   expect((await getActiveBrew(prisma, id))?.id).toBe(id);
 
+  expect(await getActiveBrew(prisma, id)).toMatchObject({
+    grind: 5,
+    temperature: 92,
+    coffee: 14,
+    servings: 1,
+    pours: [{ startSeconds: 0, grams: 224, note: null }],
+  });
+
   await expect(finishPouring(prisma, id)).rejects.toThrow();
 
   await prisma.recipe.update({
@@ -101,15 +109,17 @@ it("手動開始まで待機し、開始時刻を維持して完成する", asyn
     startTimer(prisma, id),
   ]);
 
-  expect(first.startedAt).toBe(second.startedAt);
+  expect(first.startedAt).toBeInstanceOf(Date);
 
-  expect((await getActiveBrew(prisma, id))?.startedAt).toBe(first.startedAt);
+  expect(first.startedAt).toEqual(second.startedAt);
+
+  expect((await getActiveBrew(prisma, id))?.startedAt).toEqual(first.startedAt);
 
   await finishPouring(prisma, id);
 
   expect((await getActiveBrew(prisma, id))?.pouringCompleted).toBe(true);
 
-  const completedAt = new Date(new Date(first.startedAt).getTime() + 125_000);
+  const completedAt = new Date(first.startedAt.getTime() + 125_000);
 
   const results = await Promise.allSettled([
     finishBrew(prisma, id, completedAt),
@@ -134,11 +144,9 @@ it("手動開始まで待機し、開始時刻を維持して完成する", asyn
     select: { startedAt: true, completedAt: true, drawdownSeconds: true },
   });
 
-  expect(saved.startedAt?.toISOString()).toBe(first.startedAt);
+  expect(saved.startedAt).toEqual(first.startedAt);
 
-  expect(saved.completedAt?.toISOString()).toBe(
-    successful[0].value.completedAt,
-  );
+  expect(saved.completedAt).toEqual(successful[0].value.completedAt);
 
   expect(saved.drawdownSeconds).toBe(125);
 

@@ -4,7 +4,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
  * 完成した抽出の当時の条件と現在の豆情報を取得する。
  */
 export async function getBrewHistoryDetail(prisma: PrismaClient, id: bigint) {
-  return prisma.brew.findFirst({
+  const brew = await prisma.brew.findFirst({
     where: { id, completedAt: { not: null } },
     select: {
       completedAt: true,
@@ -49,4 +49,21 @@ export async function getBrewHistoryDetail(prisma: PrismaClient, id: bigint) {
       },
     },
   });
+
+  if (!brew) {
+    return null;
+  }
+
+  return {
+    ...brew,
+    servings: brew.servings.toNumber(),
+    coffeeGrams: brew.coffeeGrams.toNumber(),
+    totalWaterGrams: brew.totalWaterGrams.toNumber(),
+    grindSetting: brew.grindSetting.toNumber(),
+    waterTemperature: brew.waterTemperature.toNumber(),
+    pours: brew.pours.map((pour) => ({
+      ...pour,
+      waterGrams: pour.waterGrams.toNumber(),
+    })),
+  };
 }

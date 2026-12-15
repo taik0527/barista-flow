@@ -35,7 +35,11 @@ it("使用終了したレシピと、順序どおりの注湯手順を取得す�
 
     expect(saved).toMatchObject({
       isActive: false,
+      coffeeGrams: 14,
+      defaultGrindSetting: 5,
+      defaultWaterTemperature: 92,
       defaultGrinder: { name: "レシピ取得用ミル" },
+      pours: [{ waterGrams: 50 }, { waterGrams: 150 }],
     });
 
     expect(saved?.pours.map((pour) => pour.startSeconds)).toEqual([0, 30]);

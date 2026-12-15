@@ -1,6 +1,6 @@
 export type RecommendedConditions = {
-  grind: string;
-  temperature: string;
+  grind: number;
+  temperature: number;
 };
 
 export type RecommendedRecipe = RecommendedConditions & { recipeId: bigint };
@@ -56,13 +56,13 @@ export function resolveBrewConditions(
   recommendation: RecommendedConditions | null,
   recipe: RecipeDefaults | undefined,
   grinderId: bigint | null,
-): RecommendedConditions {
+): { grind: number | null; temperature: number | null } {
   if (recommendation) {
     return recommendation;
   }
 
   return {
-    grind: recipe?.grinderId === grinderId ? String(recipe.grind) : "",
-    temperature: recipe ? String(recipe.temperature) : "",
+    grind: recipe?.grinderId === grinderId ? recipe.grind : null,
+    temperature: recipe?.temperature ?? null,
   };
 }

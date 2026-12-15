@@ -34,12 +34,13 @@ it("使用終了したレシピも取得し、注湯手順を順番に返す", a
     expect(result).toMatchObject({
       id: recipe.id,
       isActive: false,
-      coffeeGrams: "14.5",
+      coffeeGrams: 14.5,
       defaultGrinderId: grinder.id,
-      defaultGrindSetting: "5.5",
+      defaultGrindSetting: 5.5,
+      defaultWaterTemperature: 92,
       pours: [
-        { startSeconds: 0, waterGrams: "50.1" },
-        { startSeconds: 30, waterGrams: "150" },
+        { startSeconds: 0, waterGrams: 50.1 },
+        { startSeconds: 30, waterGrams: 150 },
       ],
     });
 

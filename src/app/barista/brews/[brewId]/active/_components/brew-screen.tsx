@@ -26,7 +26,7 @@ import { useBrewTimer } from "./use-brew-timer";
  */
 export function BrewScreen({ brew }: { brew: ActiveBrew }) {
   const [startedAt, setStartedAt] = useState<number | null>(
-    brew.startedAt ? Date.parse(brew.startedAt) : null,
+    brew.startedAt?.getTime() ?? null,
   );
 
   const [finished, setFinished] = useState(false);
@@ -105,7 +105,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
     try {
       const result = await startTimerAction(brew.id);
 
-      const start = Date.parse(result.startedAt);
+      const start = result.startedAt.getTime();
 
       setElapsed(Math.max(0, Math.floor((Date.now() - start) / 1000)));
 
@@ -132,9 +132,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
     try {
       const result = await finishBrewAction(brew.id);
 
-      setElapsed(
-        Math.floor((Date.parse(result.completedAt) - startedAt) / 1000),
-      );
+      setElapsed(Math.floor((result.completedAt.getTime() - startedAt) / 1000));
 
       setFinished(true);
 

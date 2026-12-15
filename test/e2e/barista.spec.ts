@@ -159,3 +159,65 @@ test("注文をキャンセルし、注文履歴で確認する", async ({ page 
 
   await expect(page.getByText(/テストブレンド/)).toBeVisible();
 });
+
+test("レシピの分量と初期条件を編集する", async ({ page }) => {
+  await login(page);
+
+  await page.goto("/barista/recipes");
+
+  await page.getByRole("link", { name: "テストレシピを編集" }).click();
+
+  await expect(page.locator('input[name="coffeeGrams"]')).toHaveValue("14");
+
+  await expect(page.locator('input[name="defaultGrindSetting"]')).toHaveValue(
+    "5.5",
+  );
+
+  await expect(
+    page.locator('input[name="defaultWaterTemperature"]'),
+  ).toHaveValue("92");
+
+  await expect(page.locator('input[name="pourWaterGrams"]')).toHaveValue("224");
+
+  await page.locator('input[name="coffeeGrams"]').fill("14.5");
+
+  await page.locator('input[name="defaultGrindSetting"]').fill("6.5");
+
+  await page.locator('input[name="defaultWaterTemperature"]').fill("91.5");
+
+  await page.locator('input[name="pourWaterGrams"]').fill("225.5");
+
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/barista\/recipes$/);
+
+  await page.getByRole("link", { name: "テストレシピを編集" }).click();
+
+  await expect(page.locator('input[name="coffeeGrams"]')).toHaveValue("14.5");
+
+  await expect(page.locator('input[name="defaultGrindSetting"]')).toHaveValue(
+    "6.5",
+  );
+
+  await expect(
+    page.locator('input[name="defaultWaterTemperature"]'),
+  ).toHaveValue("91.5");
+
+  await expect(page.locator('input[name="pourWaterGrams"]')).toHaveValue(
+    "225.5",
+  );
+});
+
+test("豆の編集画面を開く", async ({ page }) => {
+  await login(page);
+
+  await page.goto("/barista/beans");
+
+  await page.getByRole("link", { name: "テストブレンドを編集" }).click();
+
+  await expect(page.getByRole("heading", { name: "豆を編集" })).toBeVisible();
+
+  await expect(page.locator('input[name="name"]')).toHaveValue(
+    "テストブレンド",
+  );
+});

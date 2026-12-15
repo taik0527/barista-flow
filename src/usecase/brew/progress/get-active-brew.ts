@@ -33,7 +33,7 @@ export async function getActiveBrew(prisma: PrismaClient, id: bigint) {
 
   return {
     id: brew.id,
-    startedAt: brew.startedAt?.toISOString() ?? null,
+    startedAt: brew.startedAt,
     lastPourTargetSeconds: brew.lastPourTargetSeconds,
     drawdownTargetSeconds: brew.drawdownTargetSeconds,
     pouringCompleted: brew.pouringCompleted,
@@ -41,14 +41,14 @@ export async function getActiveBrew(prisma: PrismaClient, id: bigint) {
     recipe: brew.recipeName,
     grinder: brew.grinderName,
     dripper: brew.dripperName,
-    grind: brew.grindSetting.toString(),
+    grind: brew.grindSetting.toNumber(),
     temperature: brew.waterTemperature.toNumber(),
     coffee: brew.coffeeGrams.toNumber(),
     servings: brew.servings.toNumber(),
     pours: brew.pours.map((pour) => ({
       startSeconds: pour.startSeconds,
       grams: pour.waterGrams.toNumber(),
-      note: pour.note ?? "",
+      note: pour.note,
     })),
   };
 }

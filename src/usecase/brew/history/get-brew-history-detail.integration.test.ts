@@ -75,9 +75,16 @@ it("抽出当時の名前と手順、現在の豆の情報や注文番号を取�
 
   expect(history).toMatchObject({
     beanName: "当時の豆名",
+    servings: 1,
+    coffeeGrams: 14,
+    totalWaterGrams: 224,
+    grindSetting: 5,
+    waterTemperature: 92,
     note: "次のメモ",
     bean: { farmName: "農園" },
-    pours: [{ position: 1, startSeconds: 0, note: "ゆっくり" }],
+    pours: [
+      { position: 1, startSeconds: 0, waterGrams: 224, note: "ゆっくり" },
+    ],
     orders: [{ order: { orderNumber: order.orderNumber } }],
   });
 
