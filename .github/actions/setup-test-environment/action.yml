@@ -13,8 +13,21 @@ runs:
     - run: npx prisma generate
       shell: bash
     - name: ローカルSupabaseを起動
-      run: npx supabase start --exclude mailpit > /dev/null
+      id: start_supabase
+      run: npx supabase start > /dev/null
       shell: bash
+    - name: Supabase起動失敗時のポート情報を表示
+      if: ${{ failure() && steps.start_supabase.outcome == 'failure' }}
+      shell: bash
+      run: |
+        echo "自動割り当てポートの範囲:"
+        cat /proc/sys/net/ipv4/ip_local_port_range
+        echo "自動割り当てから予約されたポート:"
+        cat /proc/sys/net/ipv4/ip_local_reserved_ports
+        echo "Supabaseのポートを使うTCPソケット:"
+        sudo ss -tanp '( sport >= :54320 and sport <= :54329 )'
+        echo "Dockerコンテナの状態:"
+        docker ps --all --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
     - name: テスト用の接続情報を設定
       shell: bash
       run: |
