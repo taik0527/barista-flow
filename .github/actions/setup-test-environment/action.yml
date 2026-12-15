@@ -1,0 +1,32 @@
+name: テスト環境を準備
+description: Node.jsとローカルSupabaseを用意する
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - run: npx prisma generate
+      shell: bash
+    - name: ローカルSupabaseを起動
+      run: npx supabase start > /dev/null
+      shell: bash
+    - name: テスト用の接続情報を設定
+      shell: bash
+      run: |
+        status_file=$(mktemp)
+        trap 'rm -f "$status_file"' EXIT
+        npx supabase status -o env > "$status_file"
+        source "$status_file"
+        echo "::add-mask::$PUBLISHABLE_KEY"
+        echo "::add-mask::$SERVICE_ROLE_KEY"
+        {
+          echo "DATABASE_URL=$DB_URL"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+        } >> "$GITHUB_ENV"

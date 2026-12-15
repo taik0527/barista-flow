@@ -33,35 +33,21 @@ jobs:
       - run: npm test
 
   integration:
-    name: 結合テスト・E2Eテスト
+    name: 結合テスト
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx prisma generate
-      - name: ローカルSupabaseを起動
-        run: npx supabase start > /dev/null
-      - name: テスト用の接続情報を設定
-        shell: bash
-        run: |
-          status_file=$(mktemp)
-          trap 'rm -f "$status_file"' EXIT
-          npx supabase status -o env > "$status_file"
-          source "$status_file"
-          echo "::add-mask::$PUBLISHABLE_KEY"
-          echo "::add-mask::$SERVICE_ROLE_KEY"
-          {
-            echo "DATABASE_URL=$DB_URL"
-            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
-            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
-            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
-          } >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup-test-environment
       - run: npm run test:integration
+
+  e2e:
+    name: E2Eテスト
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-test-environment
       - name: PlaywrightのChromiumをインストール
         run: PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install --with-deps --only-shell chromium
       - run: npm run test:e2e
