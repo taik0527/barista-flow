@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { recipeSchema } from "@/domain/recipe/recipe";
 import { prisma } from "@test/integration/prisma";
+import { servingsSchema } from "@/domain/brew/scale";
 import { createBrew } from "@/usecase/brew/preparation/create-brew";
 import { getAvailableRecipes } from "@/usecase/recipe/get-available-recipes";
 import { saveRecipe } from "@/usecase/recipe/save-recipe";
@@ -173,7 +174,7 @@ describe("レシピ管理", () => {
       recipeId: recipe.id,
       grinderId,
       dripperId,
-      servings: 1,
+      servings: servingsSchema.parse(1),
       grind: 5.5,
       temperature: 92,
     });
@@ -325,7 +326,7 @@ describe("レシピ管理", () => {
           recipeId: recipe.id,
           grinderId,
           dripperId,
-          servings: 1,
+          servings: servingsSchema.parse(1),
           grind: 5.5,
           temperature: 92,
         }),

@@ -2,13 +2,14 @@ import type { PrismaClient } from "@/generated/prisma/client";
 
 import { calculateBrewAmounts } from "@/domain/brew/amounts";
 import { validateBrewOrders } from "@/domain/brew/orders";
+import type { Servings } from "@/domain/brew/scale";
 
 export type CreateBrewInput = {
   orderIds: bigint[];
   recipeId: bigint;
   grinderId: bigint;
   dripperId: bigint;
-  servings: number;
+  servings: Servings;
   grind: number;
   temperature: number;
 };

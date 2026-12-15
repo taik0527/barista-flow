@@ -1,6 +1,7 @@
 import { afterAll, expect, it } from "vitest";
 
 import { prisma } from "@test/integration/prisma";
+import { servingsSchema } from "@/domain/brew/scale";
 import { createBrew } from "@/usecase/brew/preparation/create-brew";
 import { getActiveBrew } from "@/usecase/brew/progress/get-active-brew";
 import { finishBrew } from "@/usecase/brew/progress/finish-brew";
@@ -71,7 +72,7 @@ it("手動開始まで待機し、開始時刻を維持して完成する", asyn
     recipeId: recipe.id,
     grinderId: grinder.id,
     dripperId: dripper.id,
-    servings: 1,
+    servings: servingsSchema.parse(1),
     grind: 5,
     temperature: 92,
   });
