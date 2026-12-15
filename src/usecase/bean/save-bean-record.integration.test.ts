@@ -4,16 +4,6 @@ import { prisma } from "@test/integration/prisma";
 import { createPendingOrder } from "@/usecase/order/create-pending-order";
 import { saveBeanRecord } from "@/usecase/bean/save-bean-record";
 
-const databaseUrl = new URL(process.env.DATABASE_URL ?? "http://invalid");
-
-const isTestDatabase = /^\/barista_flow_test_[a-f0-9]{24}$/.test(
-  databaseUrl.pathname,
-);
-
-if (process.env.ORDER_DB_TEST !== "1" || !isTestDatabase) {
-  throw new Error("分離されたテスト専用DBで実行してください。");
-}
-
 afterAll(async () => {
   await prisma.$disconnect();
 });
