@@ -13,7 +13,7 @@ runs:
     - run: npx prisma generate
       shell: bash
     - name: ローカルSupabaseを起動
-      run: npx supabase start > /dev/null
+      run: npx supabase start --exclude mailpit > /dev/null
       shell: bash
     - name: テスト用の接続情報を設定
       shell: bash
