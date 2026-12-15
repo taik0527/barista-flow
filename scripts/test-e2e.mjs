@@ -80,7 +80,7 @@ async function run() {
     throw new Error("E2EテストはローカルSupabaseでのみ実行できます。");
   }
 
-  const name = `hupro_coffee_e2e_${randomBytes(12).toString("hex")}`;
+  const name = `barista_flow_e2e_${randomBytes(12).toString("hex")}`;
 
   const email = `e2e-${randomBytes(12).toString("hex")}@example.com`;
 

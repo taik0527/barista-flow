@@ -6,7 +6,7 @@ const localDatabase = ["127.0.0.1", "localhost", "[::1]"].includes(
   databaseUrl.hostname,
 );
 
-const testDatabase = /^\/hupro_coffee_e2e_[a-f0-9]{24}$/.test(
+const testDatabase = /^\/barista_flow_e2e_[a-f0-9]{24}$/.test(
   databaseUrl.pathname,
 );
 

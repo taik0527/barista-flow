@@ -25,7 +25,7 @@ async function run() {
     throw new Error("結合テストはローカルSupabaseのDBでのみ実行できます。");
   }
 
-  const name = `hupro_coffee_test_${randomBytes(12).toString("hex")}`;
+  const name = `barista_flow_test_${randomBytes(12).toString("hex")}`;
 
   const admin = new Client({ connectionString: databaseUrl });
 
