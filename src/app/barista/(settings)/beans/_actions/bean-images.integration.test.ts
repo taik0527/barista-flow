@@ -12,7 +12,7 @@ const storageUrl = new URL(
   process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://invalid",
 );
 
-const isTestDatabase = /^\/hupro_coffee_test_[a-f0-9]{24}$/.test(
+const isTestDatabase = /^\/barista_flow_test_[a-f0-9]{24}$/.test(
   databaseUrl.pathname,
 );
 

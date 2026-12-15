@@ -4,8 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "HUPRO COFFEE",
-    template: "%s | HUPRO COFFEE",
+    default: "Barista Flow",
+    template: "%s | Barista Flow",
   },
   description: "社内コーヒーの注文・抽出・記録を管理するアプリ。",
 };

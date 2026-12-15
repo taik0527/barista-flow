@@ -8,7 +8,7 @@ const isLocal = ["127.0.0.1", "localhost", "[::1]"].includes(
   databaseUrl.hostname,
 );
 
-const isTestDatabase = /^\/hupro_coffee_test_[a-f0-9]{24}$/.test(
+const isTestDatabase = /^\/barista_flow_test_[a-f0-9]{24}$/.test(
   databaseUrl.pathname,
 );
 

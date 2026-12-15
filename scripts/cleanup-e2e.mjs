@@ -29,7 +29,7 @@ const safeAuth =
   supabaseUrl.port === "54321" &&
   supabaseUrl.protocol === "http:";
 
-const safeName = /^hupro_coffee_e2e_[a-f0-9]{24}$/.test(databaseName);
+const safeName = /^barista_flow_e2e_[a-f0-9]{24}$/.test(databaseName);
 
 const safeUser =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
