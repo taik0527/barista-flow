@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 
-import { prisma } from "@/test/prisma";
+import { prisma } from "@test/integration/prisma";
 import { createBrew } from "@/usecase/brew/preparation/create-brew";
 import { getAvailableGrinders } from "@/usecase/equipment/get-available-grinders";
 import { getDefaultEquipment } from "@/usecase/equipment/get-default-equipment";

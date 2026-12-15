@@ -1,6 +1,6 @@
 import { afterAll, beforeEach } from "vitest";
 
-import { prisma } from "@/test/prisma";
+import { prisma } from "./prisma";
 
 beforeEach(async () => {
   await prisma.$executeRaw`

@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
-import { prisma } from "@/test/prisma";
+import { prisma } from "@test/integration/prisma";
 import { idSchema } from "@/schema/id";
 import { getAvailableBeans } from "@/usecase/bean/get-available-beans";
 import { getPendingOrders } from "@/usecase/order/get-pending-orders";

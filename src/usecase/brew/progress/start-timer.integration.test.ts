@@ -1,6 +1,6 @@
 import { afterAll, expect, it } from "vitest";
 
-import { prisma } from "@/test/prisma";
+import { prisma } from "@test/integration/prisma";
 import { createBrew } from "@/usecase/brew/preparation/create-brew";
 import { getActiveBrew } from "@/usecase/brew/progress/get-active-brew";
 import { finishBrew } from "@/usecase/brew/progress/finish-brew";

@@ -146,6 +146,7 @@ npm run build              # 本番用ビルドと型検査
 | `src/lib` | PrismaやSupabaseの接続設定 |
 | `prisma` | Prismaスキーマとマイグレーション |
 | `supabase` | ローカルSupabaseの設定 |
+| `test` | 結合テストの共通処理と、Playwrightのテスト・準備処理 |
 
 ### ディレクトリ間の依存関係
 
@@ -179,7 +180,7 @@ flowchart TD
 
 `app` は `lib` のPrisma Clientを `usecase` に渡す。テスト時は、分離されたテスト用DBのPrisma Clientを渡す。
 
-単体テスト・結合テストは対象コードと同じディレクトリに置く。配置と依存関係の詳細は [AGENTS.md](AGENTS.md) を参照。
+単体テスト・結合テストは対象コードと同じディレクトリに置き、共通のテスト用コードは `test` 配下に置く。テストからは `@test` エイリアスで参照し、アプリの実装は参照しない。配置と依存関係の詳細は [AGENTS.md](AGENTS.md) を参照。
 
 ## 画面URL
 

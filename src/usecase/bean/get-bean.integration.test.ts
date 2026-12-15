@@ -1,6 +1,6 @@
 import { afterAll, expect, it } from "vitest";
 
-import { prisma } from "@/test/prisma";
+import { prisma } from "@test/integration/prisma";
 import { getBean } from "@/usecase/bean/get-bean";
 
 const databaseUrl = new URL(process.env.DATABASE_URL ?? "http://invalid");

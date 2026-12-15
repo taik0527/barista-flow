@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { beanSchema } from "@/domain/bean/bean";
-import { prisma } from "@/test/prisma";
+import { prisma } from "@test/integration/prisma";
 
 import {
   saveBean,
