@@ -8,7 +8,6 @@ const input = {
   defaultGrinderId: "1",
   defaultGrindSetting: "5.5",
   defaultWaterTemperature: "92",
-  lastPourTargetSeconds: "90",
   drawdownTargetSeconds: "120",
   pours: [
     { startSeconds: "5", waterGrams: "50.1", note: " 蒸らす " },
@@ -16,14 +15,13 @@ const input = {
   ],
 };
 
-it("1杯分の条件と2種類の目標時間を検証して数値に変換する", () => {
+it("1杯分の条件と落ち切りの目安を検証して数値に変換する", () => {
   const result = recipeSchema.parse(input);
 
   expect(result).toMatchObject({
     name: "レシピ",
     coffeeGrams: 14.5,
     defaultGrindSetting: 5.5,
-    lastPourTargetSeconds: 90,
     drawdownTargetSeconds: 120,
   });
 
@@ -33,16 +31,22 @@ it("1杯分の条件と2種類の目標時間を検証して数値に変換す�
   ]);
 });
 
-it("目標時間はそれぞれ任意にできる", () => {
-  const result = recipeSchema.parse({
-    ...input,
-    lastPourTargetSeconds: "",
-    drawdownTargetSeconds: "",
-  });
+it("落ち切りの目安を必須にし、最後の注湯開始より後にする", () => {
+  expect(
+    recipeSchema.safeParse({ ...input, drawdownTargetSeconds: "" }).success,
+  ).toBe(false);
 
-  expect(result.lastPourTargetSeconds).toBeNull();
+  expect(
+    recipeSchema.safeParse({ ...input, drawdownTargetSeconds: "34" }).success,
+  ).toBe(false);
 
-  expect(result.drawdownTargetSeconds).toBeNull();
+  expect(
+    recipeSchema.safeParse({ ...input, drawdownTargetSeconds: "35" }).success,
+  ).toBe(false);
+
+  expect(
+    recipeSchema.safeParse({ ...input, drawdownTargetSeconds: "36" }).success,
+  ).toBe(true);
 });
 
 it("注湯がない場合や時刻が重複・逆順の場合は受け付けない", () => {
@@ -73,7 +77,7 @@ it("入力漏れ・負の時刻・小数第2位の量は受け付けない", () 
   ).toBe(false);
 
   expect(
-    recipeSchema.safeParse({ ...input, lastPourTargetSeconds: "-1" }).success,
+    recipeSchema.safeParse({ ...input, drawdownTargetSeconds: "-1" }).success,
   ).toBe(false);
 
   expect(

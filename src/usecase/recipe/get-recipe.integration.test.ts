@@ -18,6 +18,7 @@ it("使用終了したレシピも取得し、注湯手順を順番に返す", a
       defaultGrinderId: grinder.id,
       defaultGrindSetting: 5.5,
       defaultWaterTemperature: 92,
+      drawdownTargetSeconds: 120,
       pours: {
         create: [
           { position: 2, startSeconds: 30, waterGrams: 150 },

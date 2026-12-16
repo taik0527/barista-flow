@@ -62,8 +62,8 @@ export async function prepareDatabase() {
 
     const recipe = await client.query<{ id: string }>(
       `INSERT INTO recipes (name, coffee_grams, default_grinder_id, default_grind_setting,
-        default_water_temperature, last_pour_target_seconds, drawdown_target_seconds, updated_at)
-       VALUES ($1, 14, $2, 5.5, 92, 1, 3, now()) RETURNING id`,
+        default_water_temperature, drawdown_target_seconds, updated_at)
+       VALUES ($1, 14, $2, 5.5, 92, 3, now()) RETURNING id`,
       ["テストレシピ", grinder.rows[0].id],
     );
 
@@ -86,7 +86,7 @@ export async function prepareDatabase() {
 /**
  * 抽出画面の進行を確認できる複数投のレシピに変更する。
  */
-export async function prepareBrewTimeline(manual: boolean) {
+export async function prepareBrewTimeline() {
   const client = new Client({ connectionString: databaseUrl.toString() });
 
   await client.connect();
@@ -95,8 +95,8 @@ export async function prepareBrewTimeline(manual: boolean) {
     await client.query("BEGIN");
 
     await client.query(
-      `UPDATE recipes SET last_pour_target_seconds = $1, drawdown_target_seconds = $2`,
-      [manual ? null : 80, manual ? null : 100],
+      `UPDATE recipes SET drawdown_target_seconds = $1`,
+      [100],
     );
 
     await client.query("DELETE FROM recipe_pours");
