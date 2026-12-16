@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatTime,
+  getNextPourPreview,
   getPourState,
   getTimelineProgress,
   isDrawdownStage,
@@ -75,6 +76,86 @@ describe("注湯の進行", () => {
     expect(isDrawdownStage(pours, 69, 30, false)).toBe(false);
 
     expect(isDrawdownStage(pours, 70, 30, false)).toBe(true);
+  });
+});
+
+describe("次の注湯の予告", () => {
+  it("注湯間隔の半分から予告し、残り5秒からカウントダウンする", () => {
+    expect(getNextPourPreview(pours, 17)).toBeNull();
+
+    expect(getNextPourPreview(pours, 18)).toEqual({
+      pour: pours[1],
+      cumulative: 150,
+      phase: "upcoming",
+    });
+
+    expect(getNextPourPreview(pours, 29)?.phase).toBe("upcoming");
+
+    expect(getNextPourPreview(pours, 30)).toEqual({
+      pour: pours[1],
+      cumulative: 150,
+      phase: "countdown",
+      remainingSeconds: 5,
+    });
+
+    expect(getNextPourPreview(pours, 34)).toMatchObject({
+      phase: "countdown",
+      remainingSeconds: 1,
+    });
+
+    expect(getNextPourPreview(pours, 35)).toBeNull();
+  });
+
+  it("最初の注湯の待機中も予告し、開始前や最後の注湯後は予告しない", () => {
+    const laterPours = [{ startSeconds: 5, grams: 50, note: "蒸らす" }];
+
+    expect(getNextPourPreview(laterPours, -1)).toBeNull();
+
+    expect(getNextPourPreview(laterPours, 0)).toMatchObject({
+      phase: "countdown",
+      remainingSeconds: 5,
+    });
+
+    expect(getNextPourPreview(laterPours, 5)).toBeNull();
+
+    expect(getNextPourPreview(pours, 80)).toBeNull();
+  });
+
+  it("注湯間隔が短い場合も現在の指示を1秒表示する", () => {
+    const shortPours = [
+      { startSeconds: 0, grams: 50, note: null },
+      { startSeconds: 3, grams: 100, note: null },
+      { startSeconds: 4, grams: 74, note: null },
+    ];
+
+    expect(getNextPourPreview(shortPours, 0)).toBeNull();
+
+    expect(getNextPourPreview(shortPours, 1)).toBeNull();
+
+    expect(getNextPourPreview(shortPours, 2)).toMatchObject({
+      phase: "countdown",
+      remainingSeconds: 1,
+    });
+
+    expect(getNextPourPreview(shortPours, 3)).toBeNull();
+  });
+
+  it("注湯間隔が50秒でも半分を過ぎてから表示する", () => {
+    const longerPours = [
+      { startSeconds: 10, grams: 50, note: null },
+      { startSeconds: 60, grams: 100, note: null },
+    ];
+
+    expect(getNextPourPreview(longerPours, 34)).toBeNull();
+
+    expect(getNextPourPreview(longerPours, 35)?.phase).toBe("upcoming");
+
+    expect(getNextPourPreview(longerPours, 54)?.phase).toBe("upcoming");
+
+    expect(getNextPourPreview(longerPours, 55)).toMatchObject({
+      phase: "countdown",
+      remainingSeconds: 5,
+    });
   });
 });
 

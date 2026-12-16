@@ -2,6 +2,11 @@ import { sumGrams } from "./grams";
 
 export type Pour = { startSeconds: number; grams: number; note: string | null };
 
+export type NextPourPreview = {
+  pour: Pour;
+  cumulative: number;
+} & ({ phase: "upcoming" } | { phase: "countdown"; remainingSeconds: number });
+
 /**
  * 経過時間に対応する注湯と累計量を求める。
  */
@@ -21,6 +26,47 @@ export function getPourState(pours: Pour[], elapsed: number) {
   );
 
   return { currentIndex, current, next, cumulative };
+}
+
+/**
+ * 次の注湯を予告するタイミングと累計注湯量を求める。
+ */
+export function getNextPourPreview(
+  pours: Pour[],
+  elapsed: number,
+): NextPourPreview | null {
+  const state = getPourState(pours, elapsed);
+
+  const next = state.next;
+
+  if (!next || elapsed < 0) {
+    return null;
+  }
+
+  const remainingSeconds = Math.ceil(next.startSeconds - elapsed);
+
+  const previewStart = state.current
+    ? state.current.startSeconds +
+      Math.ceil((next.startSeconds - state.current.startSeconds) / 2)
+    : 0;
+
+  if (remainingSeconds < 1 || elapsed < previewStart) {
+    return null;
+  }
+
+  const preview = {
+    pour: next,
+    cumulative: sumGrams(
+      pours.slice(0, state.currentIndex + 2),
+      (pour) => pour.grams,
+    ),
+  };
+
+  if (remainingSeconds <= 5) {
+    return { ...preview, phase: "countdown", remainingSeconds };
+  }
+
+  return { ...preview, phase: "upcoming" };
 }
 
 /**

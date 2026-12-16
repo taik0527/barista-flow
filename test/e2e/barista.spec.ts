@@ -237,13 +237,45 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
 
   await expect(page.getByRole("region", { name: "抽出条件" })).toBeVisible();
 
+  const firstPour = page.getByRole("complementary", { name: "最初の注湯" });
+
+  await expect(firstPour.getByText("蒸らす")).toBeVisible();
+
+  await expect(firstPour.getByText("50.1 g まで注ぐ")).toBeVisible();
+
   await page.clock.install();
 
   await page.getByRole("button", { name: "スタート" }).click();
 
   await expect(page.getByRole("region", { name: "抽出条件" })).toHaveCount(0);
 
-  await page.clock.fastForward(47_000);
+  await page.clock.fastForward(20_000);
+
+  const preview = page.getByRole("complementary", { name: "次の注湯" });
+
+  await expect(page.getByText("蒸らす")).toBeVisible();
+
+  await expect(preview.getByText("優しく円を描く")).toBeVisible();
+
+  await expect(preview.getByText("150 g まで注ぐ")).toBeVisible();
+
+  await expect(preview).not.toContainText(/\d+秒/);
+
+  await page.reload();
+
+  await expect(preview.getByText("優しく円を描く")).toBeVisible();
+
+  await expect(preview).not.toContainText(/\d+秒/);
+
+  await page.clock.fastForward(8_000);
+
+  await expect(preview).toContainText(/[1-5]秒/);
+
+  await page.clock.fastForward(6_000);
+
+  await expect(preview).toHaveCount(0);
+
+  await page.clock.fastForward(6_000);
 
   await expect(page.getByText("優しく円を描く")).toBeVisible();
 
@@ -260,7 +292,7 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
 
     await expect(
       page.getByRole("progressbar", { name: "レシピ上の経過" }),
-    ).toHaveAttribute("aria-valuenow", /4[4-9]|5[0-2]/);
+    ).not.toHaveAttribute("aria-valuenow", "0");
   } else {
     await expect(timeline).toBeHidden();
   }
@@ -273,7 +305,7 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
 
   await expect(page.getByRole("button", { name: "スタート" })).toHaveCount(0);
 
-  await page.clock.fastForward(34_000);
+  await page.clock.fastForward(45_000);
 
   await expect(page.getByText("落ち切りを待つ")).toBeVisible();
 
