@@ -19,7 +19,6 @@ export async function getBrewHistoryDetail(prisma: PrismaClient, id: bigint) {
       grindSetting: true,
       waterTemperature: true,
       drawdownSeconds: true,
-      lastPourTargetSeconds: true,
       drawdownTargetSeconds: true,
       note: true,
       bean: {

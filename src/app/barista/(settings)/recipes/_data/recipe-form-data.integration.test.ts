@@ -34,7 +34,6 @@ it("登録画面は普段使いを初期選択し、編集画面は注湯手順�
       defaultGrinderId: grinder.id,
       defaultGrindSetting: 5.5,
       defaultWaterTemperature: 92,
-      lastPourTargetSeconds: 90,
       drawdownTargetSeconds: 120,
       pours: {
         create: [
@@ -55,7 +54,6 @@ it("登録画面は普段使いを初期選択し、編集画面は注湯手順�
     defaultGrinderId: grinder.id.toString(),
     defaultGrindSetting: 5.5,
     defaultWaterTemperature: 92,
-    lastPourTargetSeconds: 90,
     drawdownTargetSeconds: 120,
     pours: [{ startSeconds: 5, waterGrams: 50.1, note: "蒸らす" }],
   });

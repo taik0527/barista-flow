@@ -58,20 +58,22 @@ describe("注湯の進行", () => {
     expect(formatTime(125)).toBe("02:05");
   });
 
-  it("注ぎ終わりの目安時刻から落ち切り待ちに進む", () => {
-    expect(isDrawdownStage(pours, -1, 90, false)).toBe(false);
+  it("最後の注湯開始と落ち切りの目安の中間から落ち切り待ちに進む", () => {
+    expect(isDrawdownStage(pours, -1, 105, false)).toBe(false);
 
-    expect(isDrawdownStage(pours, 89, 90, false)).toBe(false);
+    expect(isDrawdownStage(pours, 87, 105, false)).toBe(false);
 
-    expect(isDrawdownStage(pours, 90, 90, false)).toBe(true);
+    expect(isDrawdownStage(pours, 88, 105, false)).toBe(true);
 
-    expect(isDrawdownStage(pours, 150, 90, false)).toBe(true);
+    expect(isDrawdownStage(pours, 150, 105, false)).toBe(true);
+
+    expect(isDrawdownStage(pours, 89, 110, false)).toBe(false);
+
+    expect(isDrawdownStage(pours, 90, 110, false)).toBe(true);
   });
 
-  it("目安がなければ手動で進み、最後の注湯より前には自動で進まない", () => {
-    expect(isDrawdownStage(pours, 150, null, false)).toBe(false);
-
-    expect(isDrawdownStage(pours, 75, null, true)).toBe(true);
+  it("以前に保存された落ち切り待ちを復元し、最後の注湯より前には自動で進まない", () => {
+    expect(isDrawdownStage(pours, 75, 105, true)).toBe(true);
 
     expect(isDrawdownStage(pours, 69, 30, false)).toBe(false);
 
@@ -172,11 +174,9 @@ describe("レシピの進行ゲージ", () => {
     expect(getTimelineProgress(pours, 150, 105)).toBe(1);
   });
 
-  it("落ち切りの時刻が不明または最後の注湯より前なら、その先を推測しない", () => {
-    expect(getTimelineProgress(pours, 150, null)).toBeCloseTo(2 / 3);
-
+  it("落ち切りの時刻が最後の注湯より前なら、その先を推測しない", () => {
     expect(getTimelineProgress(pours, 150, 40)).toBeCloseTo(2 / 3);
 
-    expect(getTimelineProgress([], 150, null)).toBe(0);
+    expect(getTimelineProgress([], 150, 105)).toBe(0);
   });
 });

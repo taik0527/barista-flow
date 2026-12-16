@@ -56,7 +56,6 @@ export async function createBrew(prisma: PrismaClient, input: CreateBrewInput) {
         id: true,
         name: true,
         coffeeGrams: true,
-        lastPourTargetSeconds: true,
         drawdownTargetSeconds: true,
         pours: {
           orderBy: { position: "asc" },
@@ -121,7 +120,6 @@ export async function createBrew(prisma: PrismaClient, input: CreateBrewInput) {
         servings: input.servings,
         grindSetting: input.grind,
         waterTemperature: input.temperature,
-        lastPourTargetSeconds: recipe.lastPourTargetSeconds,
         drawdownTargetSeconds: recipe.drawdownTargetSeconds,
         pours: { create: scaledPours },
         orders: { create: input.orderIds.map((orderId) => ({ orderId })) },

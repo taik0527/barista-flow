@@ -54,6 +54,7 @@ beforeEach(async () => {
       defaultGrinderId: grinderId,
       defaultGrindSetting: 5,
       defaultWaterTemperature: 92,
+      drawdownTargetSeconds: 120,
       pours: { create: [{ position: 1, startSeconds: 0, waterGrams: 224 }] },
     },
     select: { id: true },

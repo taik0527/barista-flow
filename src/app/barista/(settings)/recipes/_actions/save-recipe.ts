@@ -54,10 +54,16 @@ export async function saveRecipe(form: FormData): Promise<SaveRecipeResult> {
     defaultGrinderId: form.get("defaultGrinderId"),
     defaultGrindSetting: form.get("defaultGrindSetting"),
     defaultWaterTemperature: form.get("defaultWaterTemperature"),
-    lastPourTargetSeconds: form.get("lastPourTargetSeconds"),
     drawdownTargetSeconds: form.get("drawdownTargetSeconds"),
     pours,
   });
+
+  const timingIssue = recipeParsed.success
+    ? undefined
+    : recipeParsed.error.issues.find(
+        (issue) =>
+          issue.code === "custom" && issue.path[0] === "drawdownTargetSeconds",
+      );
 
   if (
     !recipeIdParsed.success ||
@@ -66,7 +72,8 @@ export async function saveRecipe(form: FormData): Promise<SaveRecipeResult> {
   ) {
     return {
       status: "error",
-      message: "入力内容と注湯時刻の順番を確認してください。",
+      message:
+        timingIssue?.message ?? "入力内容と注湯時刻の順番を確認してください。",
     };
   }
 

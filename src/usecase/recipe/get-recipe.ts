@@ -14,7 +14,6 @@ export async function getRecipe(prisma: PrismaClient, id: bigint) {
       defaultGrinderId: true,
       defaultGrindSetting: true,
       defaultWaterTemperature: true,
-      lastPourTargetSeconds: true,
       drawdownTargetSeconds: true,
       defaultGrinder: { select: { name: true, isActive: true } },
       pours: {

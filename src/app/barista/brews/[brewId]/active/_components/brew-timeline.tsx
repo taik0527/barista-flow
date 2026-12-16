@@ -77,12 +77,6 @@ export function BrewTimeline({
                   <span className="absolute left-1/2 top-[-11px] h-4 w-px bg-[#ad9581]" />
                   <span className="block">{formatTime(pour.startSeconds)}</span>
                   <span className="mt-1 block">{cumulative} g</span>
-                  {index === pours.length - 1 &&
-                    brew.lastPourTargetSeconds !== null && (
-                      <span className="mt-1 block text-xs font-normal">
-                        注ぎ終わり {formatTime(brew.lastPourTargetSeconds)}
-                      </span>
-                    )}
                 </li>
               );
             })}
@@ -92,9 +86,7 @@ export function BrewTimeline({
             >
               <span className="absolute left-1/2 top-[-11px] h-4 w-px bg-[#ad9581]" />
               <span className="block">
-                {brew.drawdownTargetSeconds === null
-                  ? "—"
-                  : formatTime(brew.drawdownTargetSeconds)}
+                {formatTime(brew.drawdownTargetSeconds)}
               </span>
               <span className="mt-1 block">落ち切り</span>
             </li>
