@@ -221,22 +221,6 @@ test("レシピの分量と初期条件を編集する", async ({ page }) => {
 
   await expect(page.locator('input[name="pourWaterGrams"]')).toHaveValue("224");
 
-  const drawdown = page.getByLabel("落ち切りの目安（秒）");
-
-  await expect(drawdown).toHaveAttribute("required", "");
-
-  await drawdown.fill("0");
-
-  await page.getByRole("button", { name: "保存", exact: true }).click();
-
-  await expect(
-    page.getByRole("alert").filter({
-      hasText: "落ち切りの目安は最後の注湯開始より後にしてください。",
-    }),
-  ).toBeVisible();
-
-  await drawdown.fill("3");
-
   await page.locator('input[name="coffeeGrams"]').fill("14.5");
 
   await page.locator('input[name="defaultGrindSetting"]').fill("6.5");
@@ -281,7 +265,7 @@ test("豆の編集画面を開く", async ({ page }) => {
 });
 
 test("抽出の進行と画面の再表示を確認する", async ({ page }, testInfo) => {
-  await prepareBrewTimeline();
+  await prepareBrewTimeline(false);
 
   await login(page);
 
@@ -373,11 +357,41 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
 
   await expect(page.getByRole("button", { name: "スタート" })).toHaveCount(0);
 
-  await page.clock.fastForward(28_000);
+  await page.clock.fastForward(45_000);
+
+  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+
+  await page.reload();
+
+  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+
+  await expect(
+    page.getByRole("button", { name: "完成", exact: true }),
+  ).toBeVisible();
+});
+
+test("目安時間がない場合は手動で落ち切り待ちに進み復元する", async ({
+  page,
+}) => {
+  await prepareBrewTimeline(true);
+
+  await login(page);
+
+  await addOrder(page);
+
+  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
+
+  await page.getByRole("button", { name: "1件の注文を抽出する" }).click();
+
+  await page.clock.install();
+
+  await page.getByRole("button", { name: "スタート" }).click();
+
+  await page.clock.fastForward(70_000);
 
   await expect(page.getByText(/224\s*g\s*まで注ぐ/)).toBeVisible();
 
-  await page.clock.fastForward(17_000);
+  await page.getByRole("button", { name: "注ぎ終えた" }).click();
 
   await expect(page.getByText("落ち切りを待つ")).toBeVisible();
 

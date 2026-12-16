@@ -12,6 +12,7 @@ export async function getRecipes(prisma: PrismaClient) {
       coffeeGrams: true,
       defaultGrindSetting: true,
       defaultWaterTemperature: true,
+      lastPourTargetSeconds: true,
       drawdownTargetSeconds: true,
       isActive: true,
       defaultGrinder: { select: { name: true } },

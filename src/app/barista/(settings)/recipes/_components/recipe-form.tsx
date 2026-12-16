@@ -46,8 +46,12 @@ export function RecipeForm({
     recipe?.defaultWaterTemperature.toString() ?? "",
   );
 
+  const [lastPour, setLastPour] = useState(
+    recipe?.lastPourTargetSeconds?.toString() ?? "",
+  );
+
   const [drawdown, setDrawdown] = useState(
-    recipe?.drawdownTargetSeconds.toString() ?? "",
+    recipe?.drawdownTargetSeconds?.toString() ?? "",
   );
 
   const [pours, setPours] = useState(
@@ -91,6 +95,8 @@ export function RecipeForm({
             setGrind("");
 
             setTemperature("");
+
+            setLastPour("");
 
             setDrawdown("");
 
@@ -283,6 +289,18 @@ export function RecipeForm({
         </button>
       </fieldset>
       <label>
+        最後の注湯を終える目安（秒）
+        <input
+          name="lastPourTargetSeconds"
+          type="number"
+          min="0"
+          max="2147483647"
+          step="1"
+          value={lastPour}
+          onChange={(event) => setLastPour(event.target.value)}
+        />
+      </label>
+      <label>
         落ち切りの目安（秒）
         <input
           name="drawdownTargetSeconds"
@@ -292,7 +310,6 @@ export function RecipeForm({
           step="1"
           value={drawdown}
           onChange={(event) => setDrawdown(event.target.value)}
-          required
         />
       </label>
       {recipe && (
