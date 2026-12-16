@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { prepareDatabase } from "./support/database";
+import { prepareBrewTimeline, prepareDatabase } from "./support/database";
 
 const email = process.env.E2E_EMAIL;
 
@@ -220,4 +220,144 @@ test("豆の編集画面を開く", async ({ page }) => {
   await expect(page.locator('input[name="name"]')).toHaveValue(
     "テストブレンド",
   );
+});
+
+test("抽出の進行と画面の再表示を確認する", async ({ page }, testInfo) => {
+  await prepareBrewTimeline(false);
+
+  await login(page);
+
+  await addOrder(page);
+
+  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
+
+  await page.getByRole("button", { name: "1件の注文を抽出する" }).click();
+
+  await expect(page.getByRole("button", { name: "スタート" })).toBeVisible();
+
+  const guidance = page.getByRole("region", { name: "抽出の進行" });
+
+  await expect(guidance.getByText("1投目", { exact: true })).toBeVisible();
+
+  await expect(guidance.getByText("蒸らす")).toBeVisible();
+
+  await expect(guidance.getByText(/50\.1\s*g\s*まで注ぐ/)).toBeVisible();
+
+  await expect(page.getByRole("region", { name: "抽出条件" })).toHaveCount(0);
+
+  await expect(page.getByLabel(/^経過時間/)).toHaveCount(0);
+
+  await page.clock.install();
+
+  await page.getByRole("button", { name: "スタート" }).click();
+
+  await expect(page.getByRole("region", { name: "抽出条件" })).toHaveCount(0);
+
+  await expect(guidance.getByText("1投目", { exact: true })).toBeVisible();
+
+  await expect(page.getByText("蒸らす")).toBeVisible();
+
+  await expect(page.getByText(/50\.1\s*g\s*まで注ぐ/)).toBeVisible();
+
+  await page.clock.fastForward(20_000);
+
+  const preview = page.getByRole("complementary", { name: "次の注湯" });
+
+  await expect(page.getByText("蒸らす")).toBeVisible();
+
+  await expect(preview.getByText("優しく円を描く")).toBeVisible();
+
+  await expect(preview.getByText("150 g まで注ぐ")).toBeVisible();
+
+  await expect(preview).not.toContainText(/\d+秒/);
+
+  await page.reload();
+
+  await expect(preview.getByText("優しく円を描く")).toBeVisible();
+
+  await expect(preview).not.toContainText(/\d+秒/);
+
+  await page.clock.fastForward(8_000);
+
+  await expect(preview).toContainText(/[1-5]秒/);
+
+  await page.clock.fastForward(6_000);
+
+  await expect(preview).toHaveCount(0);
+
+  await page.clock.fastForward(6_000);
+
+  await expect(page.getByText("優しく円を描く")).toBeVisible();
+
+  await expect(page.getByText(/150\s*g\s*まで注ぐ/)).toBeVisible();
+
+  const timeline = page.locator('section[aria-label="注湯の手順"]');
+
+  if (testInfo.project.name === "pc") {
+    await expect(timeline).toBeVisible();
+
+    await expect(timeline.getByText("150 g")).toBeVisible();
+
+    await expect(timeline.getByText("224 g")).toBeVisible();
+
+    await expect(
+      page.getByRole("progressbar", { name: "レシピ上の経過" }),
+    ).not.toHaveAttribute("aria-valuenow", "0");
+  } else {
+    await expect(timeline).toBeHidden();
+  }
+
+  await page.reload();
+
+  await expect(page.getByText("優しく円を描く")).toBeVisible();
+
+  await expect(page.getByText(/150\s*g\s*まで注ぐ/)).toBeVisible();
+
+  await expect(page.getByRole("button", { name: "スタート" })).toHaveCount(0);
+
+  await page.clock.fastForward(45_000);
+
+  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+
+  await page.reload();
+
+  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+
+  await expect(
+    page.getByRole("button", { name: "完成", exact: true }),
+  ).toBeVisible();
+});
+
+test("目安時間がない場合は手動で落ち切り待ちに進み復元する", async ({
+  page,
+}) => {
+  await prepareBrewTimeline(true);
+
+  await login(page);
+
+  await addOrder(page);
+
+  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
+
+  await page.getByRole("button", { name: "1件の注文を抽出する" }).click();
+
+  await page.clock.install();
+
+  await page.getByRole("button", { name: "スタート" }).click();
+
+  await page.clock.fastForward(70_000);
+
+  await expect(page.getByText(/224\s*g\s*まで注ぐ/)).toBeVisible();
+
+  await page.getByRole("button", { name: "注ぎ終えた" }).click();
+
+  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+
+  await page.reload();
+
+  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+
+  await expect(
+    page.getByRole("button", { name: "完成", exact: true }),
+  ).toBeVisible();
 });

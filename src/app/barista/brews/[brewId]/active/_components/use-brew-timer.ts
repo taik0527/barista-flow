@@ -14,7 +14,9 @@ export function useBrewTimer(
   playPourSound: (index: number) => void,
   skipPourSound: (index: number) => void,
 ) {
-  const [elapsed, setElapsed] = useState(0);
+  const [elapsed, setElapsed] = useState<number | null>(
+    startedAt === null ? 0 : null,
+  );
 
   const skipInitialSound = useRef(startedAt !== null);
 

@@ -82,3 +82,40 @@ export async function prepareDatabase() {
     await client.end();
   }
 }
+
+/**
+ * 抽出画面の進行を確認できる複数投のレシピに変更する。
+ */
+export async function prepareBrewTimeline(manual: boolean) {
+  const client = new Client({ connectionString: databaseUrl.toString() });
+
+  await client.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    await client.query(
+      `UPDATE recipes SET last_pour_target_seconds = $1, drawdown_target_seconds = $2`,
+      [manual ? null : 80, manual ? null : 100],
+    );
+
+    await client.query("DELETE FROM recipe_pours");
+
+    await client.query(`
+      INSERT INTO recipe_pours (recipe_id, position, start_seconds, water_grams, note)
+      SELECT id, 1, 0, 50.1, '蒸らす' FROM recipes
+      UNION ALL
+      SELECT id, 2, 35, 99.9, '優しく円を描く' FROM recipes
+      UNION ALL
+      SELECT id, 3, 65, 74, NULL FROM recipes
+    `);
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    throw error;
+  } finally {
+    await client.end();
+  }
+}

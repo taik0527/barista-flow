@@ -2,6 +2,11 @@ import { sumGrams } from "./grams";
 
 export type Pour = { startSeconds: number; grams: number; note: string | null };
 
+export type NextPourPreview = {
+  pour: Pour;
+  cumulative: number;
+} & ({ phase: "upcoming" } | { phase: "countdown"; remainingSeconds: number });
+
 /**
  * 経過時間に対応する注湯と累計量を求める。
  */
@@ -21,6 +26,47 @@ export function getPourState(pours: Pour[], elapsed: number) {
   );
 
   return { currentIndex, current, next, cumulative };
+}
+
+/**
+ * 次の注湯を予告するタイミングと累計注湯量を求める。
+ */
+export function getNextPourPreview(
+  pours: Pour[],
+  elapsed: number,
+): NextPourPreview | null {
+  const state = getPourState(pours, elapsed);
+
+  const next = state.next;
+
+  if (!next || elapsed < 0) {
+    return null;
+  }
+
+  const remainingSeconds = Math.ceil(next.startSeconds - elapsed);
+
+  const previewStart = state.current
+    ? state.current.startSeconds +
+      Math.ceil((next.startSeconds - state.current.startSeconds) / 2)
+    : 0;
+
+  if (remainingSeconds < 1 || elapsed < previewStart) {
+    return null;
+  }
+
+  const preview = {
+    pour: next,
+    cumulative: sumGrams(
+      pours.slice(0, state.currentIndex + 2),
+      (pour) => pour.grams,
+    ),
+  };
+
+  if (remainingSeconds <= 5) {
+    return { ...preview, phase: "countdown", remainingSeconds };
+  }
+
+  return { ...preview, phase: "upcoming" };
 }
 
 /**
@@ -47,6 +93,47 @@ export function isDrawdownStage(
   }
 
   return elapsed >= Math.max(lastPourTargetSeconds, lastPour.startSeconds);
+}
+
+/**
+ * 注湯と落ち切りの各時刻に対するゲージ上の位置を求める。
+ */
+export function getTimelineProgress(
+  pours: readonly Pour[],
+  elapsed: number,
+  drawdownTargetSeconds: number | null,
+) {
+  if (pours.length === 0 || elapsed < pours[0].startSeconds) {
+    return 0;
+  }
+
+  const lastPour = pours[pours.length - 1];
+
+  const knownDrawdown =
+    drawdownTargetSeconds !== null &&
+    drawdownTargetSeconds > lastPour.startSeconds;
+
+  const times = pours.map((pour) => pour.startSeconds);
+
+  if (knownDrawdown) {
+    times.push(drawdownTargetSeconds);
+  }
+
+  const currentIndex = times.reduce(
+    (index, time, i) => (elapsed >= time ? i : index),
+    0,
+  );
+
+  const nextTime = times[currentIndex + 1];
+
+  if (nextTime === undefined) {
+    return currentIndex / pours.length;
+  }
+
+  const fraction =
+    (elapsed - times[currentIndex]) / (nextTime - times[currentIndex]);
+
+  return (currentIndex + fraction) / pours.length;
 }
 
 /**
