@@ -80,19 +80,13 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
 
   const isPourDeemphasized = startedAt === null || preview !== null;
 
-  const instructionSize =
-    startedAt === null
-      ? "text-[clamp(1.125rem,1.8vw,1.5rem)]"
-      : preview
-        ? "text-[clamp(1.3rem,2.2vw,2rem)]"
-        : "text-[clamp(1.4rem,3vw,2.8rem)]";
+  const instructionSize = isPourDeemphasized
+    ? "text-[clamp(1.125rem,1.8vw,1.5rem)]"
+    : "text-[clamp(1.4rem,3vw,2.8rem)]";
 
-  const amountSize =
-    startedAt === null
-      ? "text-[clamp(2rem,3vw,2.75rem)]"
-      : preview
-        ? "text-[clamp(2.8rem,5vw,4rem)]"
-        : "text-[clamp(3.5rem,8vw,6.5rem)]";
+  const amountSize = isPourDeemphasized
+    ? "text-[clamp(2rem,3vw,2.75rem)]"
+    : "text-[clamp(3.5rem,8vw,6.5rem)]";
 
   /**
    * 最後の注湯を終えたことを保存する。
@@ -206,7 +200,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
         className="flex min-h-[340px] flex-col items-center justify-center py-10 max-[767px]:min-h-[300px] max-[767px]:items-start max-[767px]:py-8"
       >
         <div
-          className={`grid w-full max-w-5xl gap-7 ${preview ? "min-[768px]:grid-cols-[minmax(0,1fr)_minmax(13rem,0.45fr)] min-[768px]:items-center min-[768px]:gap-12" : "sm:text-center"}`}
+          className={`grid w-full max-w-5xl gap-7 ${preview ? "min-[768px]:grid-cols-[minmax(0,1fr)_minmax(15rem,0.65fr)] min-[768px]:items-center min-[768px]:gap-12" : "sm:text-center"}`}
         >
           <div aria-live="polite" aria-atomic="true">
             {finished ? (
