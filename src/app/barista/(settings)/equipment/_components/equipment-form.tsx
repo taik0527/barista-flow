@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { primaryButtonBaseClassName } from "@/app/_components/button-styles";
 import { useCloseModal } from "@/app/_components/modal-button";
 import { saveEquipment } from "../_actions/save-equipment";
 /**
@@ -57,7 +58,7 @@ export function EquipmentForm({
           setPending(false);
         }
       }}
-      className="my-[10px] flex flex-wrap items-center gap-2 [&_input:not([type=checkbox])]:min-w-[120px] [&_input:not([type=checkbox])]:flex-1 [&_input:not([type=checkbox])]:rounded-lg [&_input:not([type=checkbox])]:border [&_input:not([type=checkbox])]:border-[#d8c7b6] [&_input:not([type=checkbox])]:bg-white [&_input:not([type=checkbox])]:p-[10px] [&_input:not([type=checkbox])]:text-[#382319] [&_button]:cursor-pointer [&_button]:rounded-lg [&_button]:border [&_button]:border-[#d8c7b6] [&_button]:bg-transparent [&_button]:px-3 [&_button]:py-[10px] [&_button]:text-[#60422f]"
+      className="my-[10px] flex flex-wrap items-center gap-2 [&_input:not([type=checkbox])]:min-w-[120px] [&_input:not([type=checkbox])]:flex-1 [&_input:not([type=checkbox])]:rounded-lg [&_input:not([type=checkbox])]:border [&_input:not([type=checkbox])]:border-[#d8c7b6] [&_input:not([type=checkbox])]:bg-white [&_input:not([type=checkbox])]:p-[10px] [&_input:not([type=checkbox])]:text-[#382319]"
     >
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={equipment?.id ?? ""} />
@@ -105,14 +106,18 @@ export function EquipmentForm({
         />
         使用終了にする
       </label>
-      <button disabled={pending}>
-        {pending ? "保存中…" : equipment ? "変更" : "追加"}
-      </button>
       {error && (
-        <p role="alert" className="text-[#a4372b]">
+        <p role="alert" className="basis-full text-[#a4372b]">
           {error}
         </p>
       )}
+      <button
+        type="submit"
+        className={`${primaryButtonBaseClassName} mt-2 flex w-full items-center justify-center px-[25px] py-[17px] transition-colors duration-200 hover:enabled:bg-[#79523a] disabled:cursor-default disabled:opacity-50`}
+        disabled={pending}
+      >
+        {pending ? "保存中…" : equipment ? "変更" : "追加"}
+      </button>
     </form>
   );
 }
