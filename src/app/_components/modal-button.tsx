@@ -75,10 +75,21 @@ export function ModalButton({
           <h2 id={titleId}>{title}</h2>
           <button
             type="button"
-            className="cursor-pointer rounded-lg border border-[#d8c7b6] bg-transparent px-[10px] py-2 text-[#603d2a] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#c99b70]"
+            aria-label="閉じる"
+            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-[#603d2a] hover:bg-[#f8f2ea] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#c99b70]"
             onClick={close}
           >
-            閉じる
+            <svg
+              aria-hidden="true"
+              className="size-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            >
+              <path d="M5 5l14 14M19 5L5 19" />
+            </svg>
           </button>
         </div>
         {open && (

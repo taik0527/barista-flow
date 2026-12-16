@@ -53,7 +53,7 @@ export function OrderSelection({
           >
             注文一覧
           </h1>
-          <ModalButton triggerLabel="注文を追加する" title="注文を追加する">
+          <ModalButton triggerLabel="注文を追加" title="注文を追加">
             <CreateOrderForm beans={beans} />
           </ModalButton>
         </div>

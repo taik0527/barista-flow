@@ -51,13 +51,17 @@ async function navigate(page: Page, label: string) {
  * テスト用の豆を選択して注文を1件追加する。
  */
 async function addOrder(page: Page) {
-  await page.getByRole("button", { name: "注文を追加する" }).click();
+  await page.getByRole("button", { name: "注文を追加" }).click();
 
-  const dialog = page.getByRole("dialog", { name: "注文を追加する" });
+  const dialog = page.getByRole("dialog", { name: "注文を追加" });
 
-  await dialog.getByRole("radio", { name: /テストブレンド/ }).check();
+  await dialog.getByText("テストブレンド", { exact: true }).click();
 
-  await dialog.getByRole("button", { name: "注文を追加する" }).click();
+  await expect(
+    dialog.getByRole("radio", { name: /テストブレンド/ }),
+  ).toBeChecked();
+
+  await dialog.getByRole("button", { name: "注文を追加" }).click();
 
   await expect(dialog).not.toBeVisible();
 
@@ -68,6 +72,44 @@ async function addOrder(page: Page) {
 
 test.beforeEach(async () => {
   await prepareDatabase();
+});
+
+test("豆をキーボードで選べて、注文と器具のモーダルを閉じられる", async ({
+  page,
+}) => {
+  await login(page);
+
+  await page.getByRole("button", { name: "注文を追加" }).click();
+
+  const orderDialog = page.getByRole("dialog", { name: "注文を追加" });
+
+  const bean = orderDialog.getByRole("radio", { name: /テストブレンド/ });
+
+  await bean.focus();
+
+  await bean.press("Space");
+
+  await expect(bean).toBeChecked();
+
+  await expect(
+    orderDialog.getByRole("button", { name: "注文を追加" }),
+  ).toBeEnabled();
+
+  await orderDialog.getByRole("button", { name: "閉じる" }).click();
+
+  await expect(orderDialog).not.toBeVisible();
+
+  await page.goto("/barista/equipment");
+
+  await page.getByRole("button", { name: "グラインダーを追加" }).click();
+
+  const equipmentDialog = page.getByRole("dialog", {
+    name: "グラインダーを追加",
+  });
+
+  await equipmentDialog.getByRole("button", { name: "閉じる" }).click();
+
+  await expect(equipmentDialog).not.toBeVisible();
 });
 
 test("注文から抽出を完成し、おすすめと履歴を確認する", async ({ page }) => {
