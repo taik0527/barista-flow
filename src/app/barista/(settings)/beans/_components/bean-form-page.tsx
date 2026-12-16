@@ -13,7 +13,7 @@ export function BeanFormPage({ bean }: { bean?: BeanFormBean }) {
           ← 豆の管理へ戻る
         </Link>
         <section className="rounded-[15px] border border-[#e8ded2] bg-[#fdfbf7] p-[22px] shadow-[0_5px_25px_#6b4b2e09] max-[520px]:p-[18px]">
-          <h1 className="mt-3 mb-[7px] font-[family-name:var(--font-display)] text-[clamp(25px,2.4vw,35px)] leading-[1.5] tracking-[0.04em]">
+          <h1 className="mt-3 mb-[7px] font-semibold text-[clamp(25px,2.4vw,35px)] leading-[1.5] tracking-[0.04em]">
             {bean ? "豆を編集" : "豆を登録"}
           </h1>
           <BeanForm key={bean?.id ?? "new"} bean={bean} />

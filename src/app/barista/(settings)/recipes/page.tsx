@@ -32,7 +32,7 @@ export default async function RecipesPage() {
     <main className="px-6 pt-8 pb-[60px] max-[520px]:px-4 max-[520px]:pt-[22px] max-[520px]:pb-9">
       <div className="mx-auto grid w-full max-w-[760px] gap-5">
         <div className="flex items-center justify-between gap-3 [&_h1]:m-0">
-          <h1 className="mt-3 mb-[7px] font-[family-name:var(--font-display)] text-[clamp(25px,2.4vw,35px)] leading-[1.5] tracking-[0.04em]">
+          <h1 className="mt-3 mb-[7px] font-semibold text-[clamp(25px,2.4vw,35px)] leading-[1.5] tracking-[0.04em]">
             レシピの管理
           </h1>
           <Link className={primaryLinkClassName} href="/barista/recipes/new">
