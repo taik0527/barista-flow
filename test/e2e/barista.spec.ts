@@ -235,19 +235,29 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
 
   await expect(page.getByRole("button", { name: "スタート" })).toBeVisible();
 
-  await expect(page.getByRole("region", { name: "抽出条件" })).toBeVisible();
+  const guidance = page.getByRole("region", { name: "抽出の進行" });
 
-  const firstPour = page.getByRole("complementary", { name: "最初の注湯" });
+  await expect(guidance.getByText("1投目", { exact: true })).toBeVisible();
 
-  await expect(firstPour.getByText("蒸らす")).toBeVisible();
+  await expect(guidance.getByText("蒸らす")).toBeVisible();
 
-  await expect(firstPour.getByText("50.1 g まで注ぐ")).toBeVisible();
+  await expect(guidance.getByText(/50\.1\s*g\s*まで注ぐ/)).toBeVisible();
+
+  await expect(page.getByRole("region", { name: "抽出条件" })).toHaveCount(0);
+
+  await expect(page.getByLabel(/^経過時間/)).toHaveCount(0);
 
   await page.clock.install();
 
   await page.getByRole("button", { name: "スタート" }).click();
 
   await expect(page.getByRole("region", { name: "抽出条件" })).toHaveCount(0);
+
+  await expect(guidance.getByText("1投目", { exact: true })).toBeVisible();
+
+  await expect(page.getByText("蒸らす")).toBeVisible();
+
+  await expect(page.getByText(/50\.1\s*g\s*まで注ぐ/)).toBeVisible();
 
   await page.clock.fastForward(20_000);
 

@@ -15,7 +15,6 @@ import {
 import { finishBrewAction } from "../_actions/finish-brew";
 import { finishPouringAction } from "../_actions/finish-pouring";
 import { startTimerAction } from "../_actions/start-timer";
-import { BrewPreparation } from "./brew-preparation";
 import { BrewPreview } from "./brew-preview";
 import { BrewTimeline } from "./brew-timeline";
 import { useBrewSound } from "./use-brew-sound";
@@ -67,12 +66,33 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
 
   const isLastPour = state.current !== null && state.next === null;
 
+  const displayedPour = startedAt === null ? brew.pours[0] : state.current;
+
+  const displayedIndex = startedAt === null ? 0 : state.currentIndex;
+
+  const displayedCumulative =
+    startedAt === null ? (displayedPour?.grams ?? 0) : state.cumulative;
+
   const preview =
     startedAt !== null && !finished && !pouringCompleted
       ? getNextPourPreview(brew.pours, seconds)
       : null;
 
-  const firstPour = brew.pours[0];
+  const isPourDeemphasized = startedAt === null || preview !== null;
+
+  const instructionSize =
+    startedAt === null
+      ? "text-[clamp(1.125rem,1.8vw,1.5rem)]"
+      : preview
+        ? "text-[clamp(1.3rem,2.2vw,2rem)]"
+        : "text-[clamp(1.4rem,3vw,2.8rem)]";
+
+  const amountSize =
+    startedAt === null
+      ? "text-[clamp(2rem,3vw,2.75rem)]"
+      : preview
+        ? "text-[clamp(2.8rem,5vw,4rem)]"
+        : "text-[clamp(3.5rem,8vw,6.5rem)]";
 
   /**
    * 最後の注湯を終えたことを保存する。
@@ -185,69 +205,59 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
         aria-label="抽出の進行"
         className="flex min-h-[340px] flex-col items-center justify-center py-10 max-[767px]:min-h-[300px] max-[767px]:items-start max-[767px]:py-8"
       >
-        {startedAt === null ? (
-          <div className="grid w-full max-w-5xl gap-8 min-[768px]:grid-cols-[minmax(0,1fr)_minmax(13rem,0.45fr)] min-[768px]:items-center min-[768px]:gap-12">
-            <BrewPreparation brew={brew} />
-            {firstPour && (
-              <BrewPreview
-                mode="first"
-                pour={firstPour}
-                cumulative={firstPour.grams}
-              />
+        <div
+          className={`grid w-full max-w-5xl gap-7 ${preview ? "min-[768px]:grid-cols-[minmax(0,1fr)_minmax(13rem,0.45fr)] min-[768px]:items-center min-[768px]:gap-12" : "sm:text-center"}`}
+        >
+          <div aria-live="polite" aria-atomic="true">
+            {finished ? (
+              <p className="text-3xl text-[#382319]">抽出完了</p>
+            ) : pouringCompleted ? (
+              <>
+                <p className="font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,4rem)] leading-tight text-[#382319]">
+                  落ち切りを待つ
+                </p>
+                {brew.drawdownTargetSeconds !== null && (
+                  <p className="mt-5 text-base text-[#806b5a] tabular-nums">
+                    落ち切り {formatTime(brew.drawdownTargetSeconds)}
+                  </p>
+                )}
+              </>
+            ) : displayedPour ? (
+              <>
+                <p
+                  className={`text-[#806b5a] ${startedAt === null ? "text-sm" : "text-base sm:text-lg"}`}
+                >
+                  {displayedIndex + 1}投目
+                </p>
+                {displayedPour.note && (
+                  <p
+                    className={`mt-5 max-h-[30vh] overflow-y-auto whitespace-pre-wrap break-words font-[family-name:var(--font-display)] leading-[1.5] ${instructionSize} ${isPourDeemphasized ? "text-[#6f5847]" : "text-[#382319]"}`}
+                  >
+                    {displayedPour.note}
+                  </p>
+                )}
+                <p
+                  className={`mt-5 font-[family-name:var(--font-display)] ${isPourDeemphasized ? "text-[#6f5847]" : "text-[#382319]"}`}
+                >
+                  <span className={`${amountSize} leading-none tabular-nums`}>
+                    {displayedCumulative}
+                  </span>
+                  <span className={`ml-2 ${instructionSize}`}>g まで注ぐ</span>
+                </p>
+                {startedAt === null && displayedPour.startSeconds > 0 && (
+                  <p className="mt-4 text-sm text-[#806b5a] tabular-nums">
+                    注湯開始 {formatTime(displayedPour.startSeconds)}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="text-3xl text-[#382319]">
+                {startedAt === null ? "注湯手順がありません" : "注湯まで待つ"}
+              </p>
             )}
           </div>
-        ) : (
-          <div
-            className={`grid w-full max-w-5xl gap-7 ${preview ? "min-[768px]:grid-cols-[minmax(0,1fr)_minmax(13rem,0.45fr)] min-[768px]:items-center min-[768px]:gap-12" : "sm:text-center"}`}
-          >
-            <div aria-live="polite" aria-atomic="true">
-              {finished ? (
-                <p className="text-3xl text-[#382319]">抽出完了</p>
-              ) : pouringCompleted ? (
-                <>
-                  <p className="font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,4rem)] leading-tight text-[#382319]">
-                    落ち切りを待つ
-                  </p>
-                  {brew.drawdownTargetSeconds !== null && (
-                    <p className="mt-5 text-base text-[#806b5a] tabular-nums">
-                      落ち切り {formatTime(brew.drawdownTargetSeconds)}
-                    </p>
-                  )}
-                </>
-              ) : state.current ? (
-                <>
-                  <p className="text-base text-[#806b5a] sm:text-lg">
-                    {state.currentIndex + 1}投目
-                  </p>
-                  {state.current.note && (
-                    <p
-                      className={`mt-5 max-h-[30vh] overflow-y-auto whitespace-pre-wrap break-words font-[family-name:var(--font-display)] leading-[1.5] ${preview ? "text-[clamp(1.3rem,2.2vw,2rem)] text-[#6f5847]" : "text-[clamp(1.4rem,3vw,2.8rem)] text-[#382319]"}`}
-                    >
-                      {state.current.note}
-                    </p>
-                  )}
-                  <p
-                    className={`mt-5 font-[family-name:var(--font-display)] ${preview ? "text-[#6f5847]" : "text-[#382319]"}`}
-                  >
-                    <span
-                      className={`${preview ? "text-[clamp(2.8rem,5vw,4rem)]" : "text-[clamp(3.5rem,8vw,6.5rem)]"} leading-none tabular-nums`}
-                    >
-                      {state.cumulative}
-                    </span>
-                    <span
-                      className={`ml-2 ${preview ? "text-[clamp(1.3rem,2.2vw,2rem)]" : "text-[clamp(1.4rem,3vw,2.8rem)]"}`}
-                    >
-                      g まで注ぐ
-                    </span>
-                  </p>
-                </>
-              ) : (
-                <p className="text-3xl text-[#382319]">注湯まで待つ</p>
-              )}
-            </div>
-            {preview && <BrewPreview mode="next" {...preview} />}
-          </div>
-        )}
+          {preview && <BrewPreview {...preview} />}
+        </div>
 
         {(error || soundError) && (
           <div
@@ -260,9 +270,9 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
         )}
 
         {!finished && startedAt === null && (
-          <div className="mt-9 w-full max-w-4xl">
+          <div className="mt-9 w-full max-w-4xl sm:text-center">
             <button
-              className={primaryButtonClassName}
+              className={`${primaryButtonClassName} sm:inline-flex sm:w-auto sm:min-w-48`}
               disabled={saving}
               onClick={startTimer}
             >
