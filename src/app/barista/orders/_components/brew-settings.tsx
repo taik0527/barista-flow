@@ -158,7 +158,7 @@ export function BrewSettings({
 
   return (
     <aside
-      className="sticky top-4 grid max-h-[calc(100dvh-32px)] content-start overflow-y-auto rounded-[15px] border border-[#e8ded2] bg-[#fdfbf7] p-6 shadow-[0_5px_25px_#6b4b2e09] max-[767px]:static max-[767px]:max-h-none max-[767px]:overflow-visible max-[767px]:px-4 max-[767px]:py-5"
+      className="sticky top-4 min-w-0 max-h-[calc(100dvh-32px)] overflow-y-auto rounded-xl border border-[#e8ded2] bg-[#fdfbf7] p-6 max-[767px]:static max-[767px]:max-h-none max-[767px]:overflow-visible max-[767px]:px-4 max-[767px]:py-5"
       aria-label="抽出条件"
     >
       <form
@@ -187,7 +187,7 @@ export function BrewSettings({
             setPending(false);
           }
         }}
-        className="grid gap-[14px] [&_label]:grid [&_label]:gap-[6px] [&_label]:font-semibold [&_input:not([type=hidden])]:w-full [&_input:not([type=hidden])]:rounded-lg [&_input:not([type=hidden])]:border [&_input:not([type=hidden])]:border-[#d8c7b6] [&_input:not([type=hidden])]:bg-white [&_input:not([type=hidden])]:p-[10px] [&_input:not([type=hidden])]:text-[#382319] [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-[#d8c7b6] [&_select]:bg-white [&_select]:p-[10px] [&_select]:text-[#382319]"
+        className="grid grid-cols-2 gap-x-4 gap-y-5 max-[380px]:grid-cols-1 [&_label]:grid [&_label]:min-w-0 [&_label]:gap-[6px] [&_label]:text-sm [&_label]:font-semibold [&_input:not([type=hidden])]:w-full [&_input:not([type=hidden])]:min-w-0 [&_input:not([type=hidden])]:rounded-lg [&_input:not([type=hidden])]:border [&_input:not([type=hidden])]:border-[#d8c7b6] [&_input:not([type=hidden])]:bg-white [&_input:not([type=hidden])]:p-[10px] [&_input:not([type=hidden])]:text-base [&_input:not([type=hidden])]:text-[#382319] [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-lg [&_select]:border [&_select]:border-[#d8c7b6] [&_select]:bg-white [&_select]:p-[10px] [&_select]:text-base [&_select]:text-[#382319]"
       >
         {selected.map((order) => (
           <input key={order.id} type="hidden" name="orders" value={order.id} />
@@ -240,7 +240,6 @@ export function BrewSettings({
             required
           />
         </label>
-        <BrewAmounts amounts={amounts} hasRecipe={Boolean(recipe)} />
         <label>
           グラインダー
           <select
@@ -332,8 +331,11 @@ export function BrewSettings({
             required
           />
         </label>
+        <div className="col-span-full">
+          <BrewAmounts amounts={amounts} hasRecipe={Boolean(recipe)} />
+        </div>
         {lookupError && (
-          <div className="m-0 text-[#a4372b]" role="alert">
+          <div className="col-span-full m-0 text-[#a4372b]" role="alert">
             <p>おすすめ条件を読み込めませんでした。</p>
             <button type="button" onClick={retryLookup}>
               再読み込み
@@ -341,13 +343,13 @@ export function BrewSettings({
           </div>
         )}
         {error && (
-          <p role="alert" className="m-0 text-[#a4372b]">
+          <p role="alert" className="col-span-full m-0 text-[#a4372b]">
             {error}
           </p>
         )}
         <button
           type="submit"
-          className={`${primaryButtonBaseClassName} w-full px-5 py-[14px] hover:enabled:bg-[#79523a] disabled:cursor-default disabled:opacity-50`}
+          className={`${primaryButtonBaseClassName} col-span-full w-full px-5 py-[14px] hover:enabled:bg-[#79523a] disabled:cursor-default disabled:opacity-50`}
           disabled={
             pending ||
             selected.length === 0 ||

@@ -43,7 +43,7 @@ export function CancelOrderForm({
     >
       <input type="hidden" name="orderId" value={orderId} />
       <button
-        className="cursor-pointer rounded-[7px] border border-[#d8c7b6] bg-transparent px-[10px] py-2 text-[#60422f] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#c99b70]"
+        className="min-h-11 cursor-pointer rounded-md border-0 bg-transparent px-2 text-sm text-[#765a48] hover:bg-[#efe5da] disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#c99b70]"
         type="submit"
         disabled={pending}
         aria-label={`注文 ${orderNumber} をキャンセル`}
