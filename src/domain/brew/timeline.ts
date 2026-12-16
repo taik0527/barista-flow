@@ -50,6 +50,47 @@ export function isDrawdownStage(
 }
 
 /**
+ * 注湯と落ち切りの各時刻に対するゲージ上の位置を求める。
+ */
+export function getTimelineProgress(
+  pours: readonly Pour[],
+  elapsed: number,
+  drawdownTargetSeconds: number | null,
+) {
+  if (pours.length === 0 || elapsed < pours[0].startSeconds) {
+    return 0;
+  }
+
+  const lastPour = pours[pours.length - 1];
+
+  const knownDrawdown =
+    drawdownTargetSeconds !== null &&
+    drawdownTargetSeconds > lastPour.startSeconds;
+
+  const times = pours.map((pour) => pour.startSeconds);
+
+  if (knownDrawdown) {
+    times.push(drawdownTargetSeconds);
+  }
+
+  const currentIndex = times.reduce(
+    (index, time, i) => (elapsed >= time ? i : index),
+    0,
+  );
+
+  const nextTime = times[currentIndex + 1];
+
+  if (nextTime === undefined) {
+    return currentIndex / pours.length;
+  }
+
+  const fraction =
+    (elapsed - times[currentIndex]) / (nextTime - times[currentIndex]);
+
+  return (currentIndex + fraction) / pours.length;
+}
+
+/**
  * 秒数を分と秒の表示形式に変換する。
  */
 export function formatTime(seconds: number) {

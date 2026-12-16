@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { formatTime, getPourState, isDrawdownStage } from "./timeline";
+import {
+  formatTime,
+  getPourState,
+  getTimelineProgress,
+  isDrawdownStage,
+} from "./timeline";
 
 const pours = [
   { startSeconds: 0, grams: 50, note: "蒸らす" },
@@ -70,5 +75,27 @@ describe("注湯の進行", () => {
     expect(isDrawdownStage(pours, 69, 30, false)).toBe(false);
 
     expect(isDrawdownStage(pours, 70, 30, false)).toBe(true);
+  });
+});
+
+describe("レシピの進行ゲージ", () => {
+  it("各手順の間を経過時間に応じて進み、目安時刻で終点に達する", () => {
+    expect(getTimelineProgress(pours, -1, 105)).toBe(0);
+
+    expect(getTimelineProgress(pours, 35, 105)).toBeCloseTo(1 / 3);
+
+    expect(getTimelineProgress(pours, 52.5, 105)).toBeCloseTo(0.5);
+
+    expect(getTimelineProgress(pours, 105, 105)).toBe(1);
+
+    expect(getTimelineProgress(pours, 150, 105)).toBe(1);
+  });
+
+  it("落ち切りの時刻が不明または最後の注湯より前なら、その先を推測しない", () => {
+    expect(getTimelineProgress(pours, 150, null)).toBeCloseTo(2 / 3);
+
+    expect(getTimelineProgress(pours, 150, 40)).toBeCloseTo(2 / 3);
+
+    expect(getTimelineProgress([], 150, null)).toBe(0);
   });
 });
