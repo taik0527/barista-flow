@@ -56,12 +56,12 @@ export function CreateOrderForm({ beans }: { beans: AvailableBean[] }) {
         <p>注文できる豆がありません。</p>
       ) : (
         <fieldset className="m-0 min-w-0 border-0 p-0">
-          <legend className="mb-3 font-semibold">豆を選択</legend>
+          <legend className="sr-only">豆を選択</legend>
           <div className="grid max-h-[min(50dvh,400px)] gap-2 overflow-y-auto pr-1">
             {beans.map((bean) => (
               <label
                 key={bean.id}
-                className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e8ded2] bg-white p-4 transition-colors hover:bg-[#f8f2ea] has-checked:border-[#79523a] has-checked:bg-[#f8f2ea] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#c99b70]"
+                className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e8ded2] bg-white p-4 transition-colors hover:bg-[#f8f2ea] has-checked:border-[#79523a] has-checked:bg-[#f8f2ea] has-checked:ring-1 has-checked:ring-[#79523a] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#c99b70]"
               >
                 <input
                   type="radio"
@@ -70,7 +70,7 @@ export function CreateOrderForm({ beans }: { beans: AvailableBean[] }) {
                   checked={selectedId === bean.id}
                   onChange={() => setSelectedId(bean.id)}
                   required
-                  className="mt-1 size-4 shrink-0 accent-[#603d2a]"
+                  className="sr-only"
                 />
                 <BeanImage
                   path={bean.imagePath}
@@ -110,7 +110,7 @@ export function CreateOrderForm({ beans }: { beans: AvailableBean[] }) {
         className={`${primaryButtonBaseClassName} relative flex w-full items-center justify-center px-[25px] py-[17px] transition-colors duration-200 hover:enabled:bg-[#79523a] disabled:cursor-default disabled:opacity-50`}
         disabled={pending || !hasSelectedBean}
       >
-        {pending ? "追加中…" : "注文を追加する"}
+        {pending ? "追加中…" : "注文を追加"}
       </button>
     </form>
   );
