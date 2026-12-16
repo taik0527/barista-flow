@@ -37,9 +37,7 @@ export default async function OrderHistoryPage() {
 
   return (
     <main className="mx-auto w-full max-w-[900px] px-6 pt-8 pb-[60px] max-[520px]:px-4 max-[520px]:pt-[22px]">
-      <h1 className="font-[family-name:var(--font-display)] text-[clamp(25px,2.4vw,35px)]">
-        注文履歴
-      </h1>
+      <h1 className="font-semibold text-[clamp(25px,2.4vw,35px)]">注文履歴</h1>
       <section aria-label="注文履歴" className="mt-5">
         {orders.length === 0 && <p>注文履歴はありません。</p>}
         <ul className="m-0 grid list-none gap-3 p-0">

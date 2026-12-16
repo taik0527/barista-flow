@@ -93,7 +93,7 @@ export default async function BrewHistoryDetailPage({
       >
         ← 履歴に戻る
       </Link>
-      <h1 className="mt-5 mb-1 font-[family-name:var(--font-display)] text-[clamp(25px,2.4vw,35px)]">
+      <h1 className="mt-5 mb-1 font-semibold text-[clamp(25px,2.4vw,35px)]">
         {brew.beanName}
       </h1>
       <p className="text-sm text-[#806b5a]">

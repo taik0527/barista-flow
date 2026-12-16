@@ -18,7 +18,7 @@ export function RecipeFormPage({
           ← レシピの管理へ戻る
         </Link>
         <section className="rounded-[15px] border border-[#e8ded2] bg-[#fdfbf7] p-[22px] shadow-[0_5px_25px_#6b4b2e09] max-[520px]:p-[18px]">
-          <h1 className="mt-3 mb-[7px] font-[family-name:var(--font-display)] text-[clamp(25px,2.4vw,35px)] leading-[1.5] tracking-[0.04em]">
+          <h1 className="mt-3 mb-[7px] font-semibold text-[clamp(25px,2.4vw,35px)] leading-[1.5] tracking-[0.04em]">
             {data.recipe ? "レシピを編集" : "レシピを登録"}
           </h1>
           <RecipeForm

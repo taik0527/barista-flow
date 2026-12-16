@@ -15,12 +15,11 @@ export function BrewAmounts({
   return (
     <section
       aria-label="今回の抽出量"
-      className="rounded-lg bg-[#f8f2ea] px-4 py-3 text-sm text-[#60422f]"
+      className="border-y border-[#e8ded2] py-4 text-sm text-[#60422f]"
     >
       {amounts ? (
-        <>
+        <div className="flex flex-wrap items-start justify-between gap-x-5 gap-y-3">
           <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-            <span className="font-semibold">今回の抽出量</span>
             <span>
               豆 <strong>{amounts.coffeeGrams.toFixed(1)} g</strong>
             </span>
@@ -28,8 +27,8 @@ export function BrewAmounts({
               お湯 <strong>{amounts.totalWaterGrams.toFixed(1)} g</strong>
             </span>
           </div>
-          <details className="mt-2">
-            <summary className="w-fit cursor-pointer text-xs font-semibold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#c99b70]">
+          <details>
+            <summary className="w-fit cursor-pointer font-semibold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#c99b70]">
               各投の注湯量
             </summary>
             <ol className="mt-2 grid list-none gap-1 p-0 text-xs">
@@ -41,7 +40,7 @@ export function BrewAmounts({
               ))}
             </ol>
           </details>
-        </>
+        </div>
       ) : (
         <p className="m-0">
           {hasRecipe

@@ -41,14 +41,14 @@ export function OrderSelection({
   const beanId = selected[0]?.beanId;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start gap-6 max-[767px]:flex max-[767px]:flex-col max-[767px]:items-stretch max-[767px]:gap-2">
+    <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-5 max-[767px]:grid-cols-1 max-[767px]:gap-4">
       <section
-        className="min-w-0 rounded-[15px] border border-[#e8ded2] bg-[#fdfbf7] p-6 shadow-[0_5px_25px_#6b4b2e09] max-[767px]:px-4 max-[767px]:py-5"
+        className="min-w-0 rounded-xl border border-[#e8ded2] bg-[#fdfbf7] p-6 max-[767px]:px-4 max-[767px]:py-5"
         aria-labelledby="orders-title"
       >
-        <div className="mb-5 flex items-center justify-between gap-3 max-[767px]:mb-4 [&_h1]:m-0 [&_h1]:text-[20px]">
+        <div className="mb-5 flex items-center justify-between gap-3 max-[767px]:mb-4">
           <h1
-            className="mt-3 mb-[7px] font-[family-name:var(--font-display)] text-[clamp(25px,2.4vw,35px)] leading-[1.5] tracking-[0.04em]"
+            className="m-0 text-xl font-semibold leading-normal tracking-[0.04em]"
             id="orders-title"
           >
             注文一覧
@@ -60,11 +60,11 @@ export function OrderSelection({
         {orders.length === 0 ? (
           <p>受付済みの注文はありません。</p>
         ) : (
-          <ul className="m-0 grid list-none gap-[10px] p-0">
+          <ul className="m-0 grid list-none gap-2 p-0">
             {orders.map((order) => (
               <li
                 key={order.id}
-                className="flex items-center justify-between gap-3 rounded-[9px] bg-[#f8f2ea] p-[14px] [&_time]:mt-[6px] [&_time]:block [&_time]:text-[12px] [&_time]:text-[#806b5a]"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#e8ded2] bg-[#fdfbf7] px-4 py-3 transition-colors has-[:checked]:border-[#9d7961] has-[:checked]:bg-[#f8f2ea] max-[400px]:px-3 [&_time]:mt-1 [&_time]:block [&_time]:text-xs [&_time]:text-[#806b5a]"
               >
                 <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 [&:has(input:disabled)]:cursor-default [&:has(input:disabled)]:opacity-50">
                   <input
@@ -90,8 +90,8 @@ export function OrderSelection({
                       setSelectedIds(next);
                     }}
                   />
-                  <span>
-                    <strong>
+                  <span className="min-w-0">
+                    <strong className="block break-words">
                       #{order.orderNumber}　{order.beanName}
                     </strong>
                     <time dateTime={order.createdAt}>
