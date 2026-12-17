@@ -52,8 +52,9 @@ export const recipeSchema = z.object({
         waterGrams: positiveAmountSchema,
         note: z
           .string()
+          .max(50)
+          .refine((value) => !/[\r\n]/.test(value))
           .trim()
-          .max(2000)
           .transform((value) => value || null),
       }),
     )

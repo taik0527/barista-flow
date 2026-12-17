@@ -112,7 +112,7 @@ export function RecipeForm({
           setPending(false);
         }
       }}
-      className="mt-5 grid gap-4 [&_input:not([type=checkbox])]:w-full [&_input:not([type=checkbox])]:rounded-lg [&_input:not([type=checkbox])]:border [&_input:not([type=checkbox])]:border-[#d8c7b6] [&_input:not([type=checkbox])]:bg-white [&_input:not([type=checkbox])]:p-[10px] [&_input:not([type=checkbox])]:text-[#382319] [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-[#d8c7b6] [&_select]:bg-white [&_select]:p-[10px] [&_select]:text-[#382319] [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:border-[#d8c7b6] [&_textarea]:bg-white [&_textarea]:p-[10px] [&_textarea]:text-[#382319] [&_label:not(:has(input[type=checkbox]))]:grid [&_label:not(:has(input[type=checkbox]))]:gap-[7px] [&_label:not(:has(input[type=checkbox]))]:font-semibold"
+      className="mt-5 grid gap-4 [&_input:not([type=checkbox])]:w-full [&_input:not([type=checkbox])]:rounded-lg [&_input:not([type=checkbox])]:border [&_input:not([type=checkbox])]:border-[#d8c7b6] [&_input:not([type=checkbox])]:bg-white [&_input:not([type=checkbox])]:p-[10px] [&_input:not([type=checkbox])]:text-[#382319] [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:border-[#d8c7b6] [&_select]:bg-white [&_select]:p-[10px] [&_select]:text-[#382319] [&_label:not(:has(input[type=checkbox]))]:grid [&_label:not(:has(input[type=checkbox]))]:gap-[7px] [&_label:not(:has(input[type=checkbox]))]:font-semibold"
     >
       <input type="hidden" name="id" value={recipe?.id ?? ""} />
       <label>
@@ -254,11 +254,12 @@ export function RecipeForm({
               />
             </label>
             <label>
-              注ぎ方メモ
-              <textarea
+              注ぎ方
+              <input
                 name="pourNote"
-                rows={2}
-                maxLength={2000}
+                type="text"
+                maxLength={50}
+                placeholder="中心に、ゆっくり"
                 value={pour.note}
                 onChange={(event) =>
                   setPours(

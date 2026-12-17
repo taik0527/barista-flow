@@ -221,6 +221,10 @@ test("レシピの分量と初期条件を編集する", async ({ page }) => {
 
   await expect(page.locator('input[name="pourWaterGrams"]')).toHaveValue("224");
 
+  const instruction = page.getByLabel("注ぎ方", { exact: true });
+
+  await expect(instruction).toHaveAttribute("maxlength", "50");
+
   await page.locator('input[name="coffeeGrams"]').fill("14.5");
 
   await page.locator('input[name="defaultGrindSetting"]').fill("6.5");
@@ -228,6 +232,8 @@ test("レシピの分量と初期条件を編集する", async ({ page }) => {
   await page.locator('input[name="defaultWaterTemperature"]').fill("91.5");
 
   await page.locator('input[name="pourWaterGrams"]').fill("225.5");
+
+  await instruction.fill("中心に、ゆっくり");
 
   await page.getByRole("button", { name: "保存", exact: true }).click();
 
@@ -247,6 +253,10 @@ test("レシピの分量と初期条件を編集する", async ({ page }) => {
 
   await expect(page.locator('input[name="pourWaterGrams"]')).toHaveValue(
     "225.5",
+  );
+
+  await expect(page.getByLabel("注ぎ方", { exact: true })).toHaveValue(
+    "中心に、ゆっくり",
   );
 });
 
