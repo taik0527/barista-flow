@@ -45,6 +45,36 @@ it("目標時間はそれぞれ任意にできる", () => {
   expect(result.drawdownTargetSeconds).toBeNull();
 });
 
+it("注ぎ方は任意で、改行せず50文字以内にする", () => {
+  const atLimit = {
+    ...input,
+    pours: [{ ...input.pours[0], note: "あ".repeat(50) }],
+  };
+
+  const tooLong = {
+    ...input,
+    pours: [{ ...input.pours[0], note: "あ".repeat(51) }],
+  };
+
+  const multiline = {
+    ...input,
+    pours: [{ ...input.pours[0], note: "中心に\nゆっくり" }],
+  };
+
+  expect(recipeSchema.safeParse(atLimit).success).toBe(true);
+
+  expect(recipeSchema.safeParse(tooLong).success).toBe(false);
+
+  expect(recipeSchema.safeParse(multiline).success).toBe(false);
+
+  expect(
+    recipeSchema.safeParse({
+      ...input,
+      pours: [{ ...input.pours[0], note: "中心に\n" }],
+    }).success,
+  ).toBe(false);
+});
+
 it("注湯がない場合や時刻が重複・逆順の場合は受け付けない", () => {
   expect(recipeSchema.safeParse({ ...input, pours: [] }).success).toBe(false);
 
