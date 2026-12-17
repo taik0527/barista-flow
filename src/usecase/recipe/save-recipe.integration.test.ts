@@ -54,6 +54,7 @@ function makeRecipe(name: string, coffee: string, water: string) {
     defaultGrinderId: grinderId.toString(),
     defaultGrindSetting: "5.5",
     defaultWaterTemperature: "92",
+    lastPourTargetSeconds: "90",
     drawdownTargetSeconds: "120",
     pours: [
       { startSeconds: "5", waterGrams: "50", note: "蒸らす" },
@@ -76,6 +77,7 @@ describe("レシピ管理", () => {
       select: {
         coffeeGrams: true,
         defaultGrindSetting: true,
+        lastPourTargetSeconds: true,
         drawdownTargetSeconds: true,
         pours: {
           orderBy: { position: "asc" },
@@ -87,6 +89,8 @@ describe("レシピ管理", () => {
     expect(saved.coffeeGrams.toString()).toBe("14.5");
 
     expect(saved.defaultGrindSetting.toString()).toBe("5.5");
+
+    expect(saved.lastPourTargetSeconds).toBe(90);
 
     expect(saved.drawdownTargetSeconds).toBe(120);
 

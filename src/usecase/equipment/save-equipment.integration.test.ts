@@ -239,7 +239,6 @@ describe("器具と普段使いの設定", () => {
         defaultGrinderId: grinder.id,
         defaultGrindSetting: 5,
         defaultWaterTemperature: 92,
-        drawdownTargetSeconds: 120,
         pours: { create: [{ position: 1, startSeconds: 0, waterGrams: 224 }] },
       },
       select: { id: true },

@@ -28,7 +28,6 @@ it("抽出条件の選択肢と使用できる普段使いの器具を組み立�
       defaultGrinderId: grinder.id,
       defaultGrindSetting: 5.5,
       defaultWaterTemperature: 92,
-      drawdownTargetSeconds: 120,
       pours: {
         create: [
           { position: 2, startSeconds: 30, waterGrams: 150 },

@@ -27,7 +27,6 @@ it("完成した抽出だけを完成日時とIDの新しい順に取得する",
       defaultGrinderId: grinder.id,
       defaultGrindSetting: 5,
       defaultWaterTemperature: 92,
-      drawdownTargetSeconds: 120,
     },
     select: { id: true },
   });
@@ -46,7 +45,6 @@ it("完成した抽出だけを完成日時とIDの新しい順に取得する",
     totalWaterGrams: 224,
     grindSetting: 5,
     waterTemperature: 92,
-    drawdownTargetSeconds: 120,
   };
 
   const older = await prisma.brew.create({

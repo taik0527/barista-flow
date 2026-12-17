@@ -70,12 +70,12 @@ export function getNextPourPreview(
 }
 
 /**
- * 最後の注湯開始と落ち切りの目安の中間から落ち切り待ちを判定する。
+ * 手動の完了操作または最後の注湯の目安時刻で落ち切り待ちを判定する。
  */
 export function isDrawdownStage(
   pours: Pour[],
   elapsed: number,
-  drawdownTargetSeconds: number,
+  lastPourTargetSeconds: number | null,
   manuallyCompleted: boolean,
 ) {
   if (elapsed < 0) {
@@ -88,15 +88,11 @@ export function isDrawdownStage(
 
   const lastPour = pours[pours.length - 1];
 
-  if (!lastPour) {
+  if (lastPourTargetSeconds === null || !lastPour) {
     return false;
   }
 
-  const transitionSeconds =
-    lastPour.startSeconds +
-    Math.ceil(Math.max(0, drawdownTargetSeconds - lastPour.startSeconds) / 2);
-
-  return elapsed >= transitionSeconds;
+  return elapsed >= Math.max(lastPourTargetSeconds, lastPour.startSeconds);
 }
 
 /**
@@ -105,7 +101,7 @@ export function isDrawdownStage(
 export function getTimelineProgress(
   pours: readonly Pour[],
   elapsed: number,
-  drawdownTargetSeconds: number,
+  drawdownTargetSeconds: number | null,
 ) {
   if (pours.length === 0 || elapsed < pours[0].startSeconds) {
     return 0;
@@ -113,7 +109,9 @@ export function getTimelineProgress(
 
   const lastPour = pours[pours.length - 1];
 
-  const knownDrawdown = drawdownTargetSeconds > lastPour.startSeconds;
+  const knownDrawdown =
+    drawdownTargetSeconds !== null &&
+    drawdownTargetSeconds > lastPour.startSeconds;
 
   const times = pours.map((pour) => pour.startSeconds);
 

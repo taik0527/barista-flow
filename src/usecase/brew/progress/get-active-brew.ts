@@ -9,6 +9,7 @@ export async function getActiveBrew(prisma: PrismaClient, id: bigint) {
     select: {
       id: true,
       startedAt: true,
+      lastPourTargetSeconds: true,
       drawdownTargetSeconds: true,
       pouringCompleted: true,
       beanName: true,
@@ -33,6 +34,7 @@ export async function getActiveBrew(prisma: PrismaClient, id: bigint) {
   return {
     id: brew.id,
     startedAt: brew.startedAt,
+    lastPourTargetSeconds: brew.lastPourTargetSeconds,
     drawdownTargetSeconds: brew.drawdownTargetSeconds,
     pouringCompleted: brew.pouringCompleted,
     bean: brew.beanName,
