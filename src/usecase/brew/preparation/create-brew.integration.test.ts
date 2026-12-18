@@ -109,26 +109,24 @@ afterAll(async () => {
 });
 
 describe("抽出の開始", () => {
-  it("落ち切り目安が未設定または不正なら注文を確保せずに編集を促す", async () => {
-    for (const target of [null, 0]) {
-      await prisma.recipe.update({
-        where: { id: recipeId },
-        data: { drawdownTargetSeconds: target },
-      });
+  it("落ち切り目安が不正なら注文を確保せずに編集を促す", async () => {
+    await prisma.recipe.update({
+      where: { id: recipeId },
+      data: { drawdownTargetSeconds: 0 },
+    });
 
-      await expect(createBrew(prisma, input)).rejects.toThrow(
-        "レシピの落ち切りの目安を、最後の注湯開始時刻より後に設定してください。",
-      );
+    await expect(createBrew(prisma, input)).rejects.toThrow(
+      "レシピの落ち切りの目安を、最後の注湯開始時刻より後に設定してください。",
+    );
 
-      const order = await prisma.order.findUniqueOrThrow({
-        where: { id: orderId },
-        select: { status: true, brewOrder: { select: { brewId: true } } },
-      });
+    const order = await prisma.order.findUniqueOrThrow({
+      where: { id: orderId },
+      select: { status: true, brewOrder: { select: { brewId: true } } },
+    });
 
-      expect(order).toEqual({ status: "PENDING", brewOrder: null });
+    expect(order).toEqual({ status: "PENDING", brewOrder: null });
 
-      expect(await prisma.brew.count({ where: { beanId } })).toBe(0);
-    }
+    expect(await prisma.brew.count({ where: { beanId } })).toBe(0);
   });
 
   it("異なる注文から同時に開始しても抽出を1件だけ作成する", async () => {

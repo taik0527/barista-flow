@@ -29,18 +29,10 @@ export async function getActiveBrew(prisma: PrismaClient, id: bigint) {
     return null;
   }
 
-  const lastPour = brew.pours[brew.pours.length - 1];
-
-  const drawdownTargetSeconds =
-    brew.drawdownTargetSeconds !== null &&
-    brew.drawdownTargetSeconds > lastPour.startSeconds
-      ? brew.drawdownTargetSeconds
-      : null;
-
   return {
     id: brew.id,
     startedAt: brew.startedAt,
-    drawdownTargetSeconds,
+    drawdownTargetSeconds: brew.drawdownTargetSeconds,
     bean: brew.beanName,
     recipe: brew.recipeName,
     grinder: brew.grinderName,

@@ -47,7 +47,7 @@ export function RecipeForm({
   );
 
   const [drawdown, setDrawdown] = useState(
-    recipe?.drawdownTargetSeconds?.toString() ?? "",
+    recipe?.drawdownTargetSeconds.toString() ?? "",
   );
 
   const [pours, setPours] = useState(

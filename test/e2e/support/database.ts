@@ -86,9 +86,7 @@ export async function prepareDatabase() {
 /**
  * 抽出画面の進行を確認できる複数投のレシピに変更する。
  */
-export async function prepareBrewTimeline(
-  drawdownTargetSeconds: number | null,
-) {
+export async function prepareBrewTimeline(drawdownTargetSeconds: number) {
   const client = new Client({ connectionString: databaseUrl.toString() });
 
   await client.connect();

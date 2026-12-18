@@ -32,6 +32,7 @@ it("抽出当時の名前と手順、現在の豆の情報や注文番号を取�
       defaultGrinderId: grinder.id,
       defaultGrindSetting: 5,
       defaultWaterTemperature: 92,
+      drawdownTargetSeconds: 120,
     },
     select: { id: true },
   });
@@ -51,6 +52,7 @@ it("抽出当時の名前と手順、現在の豆の情報や注文番号を取�
       totalWaterGrams: 224,
       grindSetting: 5,
       waterTemperature: 92,
+      drawdownTargetSeconds: 120,
       note: "次のメモ",
       completedAt: new Date(),
       pours: {

@@ -466,8 +466,8 @@ test("落ち切り目安の時刻まで最後の注湯を表示する", async ({
   ).toBeVisible();
 });
 
-test("目安のないレシピは抽出前に編集を促す", async ({ page }) => {
-  await prepareBrewTimeline(null);
+test("目安が最後の注湯以前のレシピは抽出前に編集を促す", async ({ page }) => {
+  await prepareBrewTimeline(65);
 
   await login(page);
 
