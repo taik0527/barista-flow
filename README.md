@@ -66,8 +66,6 @@
 
 アプリのスキーマ変更は `prisma/migrations` で管理する。既存DBにマイグレーションを適用するときは、接続先・変更内容・アプリとの互換性を確認する。
 
-`recipes` と `brews` の `last_pour_target_seconds`、`brews` の `pouring_completed` は旧アプリとの互換性のためDBに残し、Prisma Clientでは `@ignore` で除外している。現行アプリのデプロイ後、次のリリースでこれらのカラムを削除する。
-
 本番アプリからSupabaseに接続する場合は、トランザクションプーラーのURLを `DATABASE_URL` に、SupabaseのCA証明書のPEM形式の内容を `DATABASE_CA_CERT` に設定する。証明書を使う場合、`DATABASE_URL` に `sslmode` や `sslrootcert` などのSSL設定を含めない。Prisma Migrateの実行時は別途セッションプーラーまたは直接接続のURLを使い、証明書を検証する。
 
 Prismaの接続プールはアプリの各サーバープロセスにつき最大3接続とし、独立した取得処理を並列に実行する。本番では複数のインスタンスが起動する可能性があるため、全インスタンスの合計接続数にも注意する。
