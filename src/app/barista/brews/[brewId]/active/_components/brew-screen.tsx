@@ -154,7 +154,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
         href="/barista/orders"
         className="mb-5 inline-flex min-h-11 items-center font-semibold text-[#806b5a] no-underline hover:text-[#382319] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#c99b70]"
       >
-        ← 注文へ
+        ← 注文一覧へ
       </Link>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">

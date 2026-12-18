@@ -49,7 +49,7 @@ export function OrderSelection({
             className="m-0 font-[family-name:var(--font-display)] text-[clamp(1.5rem,2.2vw,2rem)] leading-normal text-[#382319]"
             id="orders-title"
           >
-            注文
+            注文一覧
           </h1>
           <ModalButton
             triggerLabel="追加"
