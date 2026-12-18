@@ -60,6 +60,14 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
 
   const isLastPour = state.current !== null && state.next === null;
 
+  const canFinishWithoutTarget =
+    brew.drawdownTargetSeconds === null && isLastPour;
+
+  const showFinishButton =
+    !finished &&
+    startedAt !== null &&
+    (drawdownReached || canFinishWithoutTarget);
+
   const displayedPour = startedAt === null ? brew.pours[0] : state.current;
 
   const displayedIndex = startedAt === null ? 0 : state.currentIndex;
@@ -172,7 +180,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
 
       <section
         aria-label="抽出の進行"
-        className="flex min-h-[340px] flex-col items-center justify-center py-10 max-[767px]:min-h-[300px] max-[767px]:items-start max-[767px]:py-8"
+        className="flex min-h-[480px] flex-col items-center justify-center py-10 max-[767px]:min-h-[360px] max-[767px]:items-start max-[767px]:py-8"
       >
         <div
           className={`grid w-full max-w-5xl gap-7 ${preview ? "min-[768px]:grid-cols-[minmax(0,1fr)_minmax(15rem,0.65fr)] min-[768px]:items-center min-[768px]:gap-12" : "sm:text-center"}`}
@@ -250,7 +258,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
             </button>
           </div>
         )}
-        {!finished && startedAt !== null && isLastPour && (
+        {showFinishButton && (
           <button
             className={`${primaryButtonClassName} mt-8`}
             disabled={saving}

@@ -293,6 +293,10 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
 
   const guidance = page.getByRole("region", { name: "抽出の進行" });
 
+  const timeline = page.locator('section[aria-label="注湯の手順"]');
+
+  const initialTimeline = await timeline.boundingBox();
+
   await expect(guidance.getByText("1投目", { exact: true })).toBeVisible();
 
   await expect(guidance.getByText("蒸らす")).toBeVisible();
@@ -325,6 +329,12 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
 
   await expect(preview.getByText("150 g まで注ぐ")).toBeVisible();
 
+  if (initialTimeline) {
+    const previewTimeline = await timeline.boundingBox();
+
+    expect(previewTimeline?.y).toBe(initialTimeline.y);
+  }
+
   await expect(preview).not.toContainText(/\d+秒/);
 
   await page.reload();
@@ -346,8 +356,6 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
   await expect(page.getByText("優しく円を描く")).toBeVisible();
 
   await expect(page.getByText(/150\s*g\s*まで注ぐ/)).toBeVisible();
-
-  const timeline = page.locator('section[aria-label="注湯の手順"]');
 
   if (testInfo.project.name === "pc") {
     await expect(timeline).toBeVisible();
@@ -375,6 +383,12 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
 
   await expect(page.getByText(/224\s*g\s*まで注ぐ/)).toBeVisible();
 
+  if (initialTimeline) {
+    const finalPourTimeline = await timeline.boundingBox();
+
+    expect(finalPourTimeline?.y).toBe(initialTimeline.y);
+  }
+
   await page.clock.fastForward(40_000);
 
   await expect(
@@ -382,6 +396,12 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
       .getByRole("region", { name: "抽出の進行" })
       .getByText("落ち切り", { exact: true }),
   ).toBeVisible();
+
+  if (initialTimeline) {
+    const drawdownTimeline = await timeline.boundingBox();
+
+    expect(drawdownTimeline?.y).toBe(initialTimeline.y);
+  }
 
   await page.reload();
 
@@ -419,7 +439,7 @@ test("落ち切り目安の時刻まで最後の注湯を表示する", async ({
 
   await expect(
     page.getByRole("button", { name: "完成", exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 
   await page.clock.fastForward(9_000);
 
@@ -431,6 +451,10 @@ test("落ち切り目安の時刻まで最後の注湯を表示する", async ({
     page
       .getByRole("region", { name: "抽出の進行" })
       .getByText("落ち切り", { exact: true }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("button", { name: "完成", exact: true }),
   ).toBeVisible();
 
   await page.reload();
