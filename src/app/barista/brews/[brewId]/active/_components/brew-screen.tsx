@@ -172,7 +172,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
 
       <section
         aria-label="抽出の進行"
-        className="flex min-h-[340px] flex-col items-center justify-center py-10 max-[767px]:min-h-[300px] max-[767px]:items-start max-[767px]:py-8"
+        className="flex min-h-[480px] flex-col items-center justify-center py-10 max-[767px]:min-h-[360px] max-[767px]:items-start max-[767px]:py-8"
       >
         <div
           className={`grid w-full max-w-5xl gap-7 ${preview ? "min-[768px]:grid-cols-[minmax(0,1fr)_minmax(15rem,0.65fr)] min-[768px]:items-center min-[768px]:gap-12" : "sm:text-center"}`}
