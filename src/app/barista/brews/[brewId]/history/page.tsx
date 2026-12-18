@@ -137,14 +137,6 @@ export default async function BrewHistoryDetailPage({
               <dd>{brew.waterTemperature} ℃</dd>
             </div>
             <div>
-              <dt>注ぎ終わりの目安</dt>
-              <dd>
-                {brew.lastPourTargetSeconds === null
-                  ? "—"
-                  : formatTime(brew.lastPourTargetSeconds)}
-              </dd>
-            </div>
-            <div>
               <dt>落ち切りの目安</dt>
               <dd>
                 {brew.drawdownTargetSeconds === null

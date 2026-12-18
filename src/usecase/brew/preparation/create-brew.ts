@@ -4,6 +4,17 @@ import { calculateBrewAmounts } from "@/domain/brew/amounts";
 import { validateBrewOrders } from "@/domain/brew/orders";
 import type { Servings } from "@/domain/brew/scale";
 
+/**
+ * レシピの落ち切り目安を編集する必要があることを表す。
+ */
+export class InvalidDrawdownTargetError extends Error {
+  constructor() {
+    super(
+      "レシピの落ち切りの目安を、最後の注湯開始時刻より後に設定してください。",
+    );
+  }
+}
+
 export type CreateBrewInput = {
   orderIds: bigint[];
   recipeId: bigint;
@@ -56,7 +67,6 @@ export async function createBrew(prisma: PrismaClient, input: CreateBrewInput) {
         id: true,
         name: true,
         coffeeGrams: true,
-        lastPourTargetSeconds: true,
         drawdownTargetSeconds: true,
         pours: {
           orderBy: { position: "asc" },
@@ -72,6 +82,15 @@ export async function createBrew(prisma: PrismaClient, input: CreateBrewInput) {
 
     if (!recipe || recipe.pours.length === 0) {
       throw new Error("レシピまたは器具を確認してください。");
+    }
+
+    const lastPour = recipe.pours[recipe.pours.length - 1];
+
+    if (
+      recipe.drawdownTargetSeconds === null ||
+      recipe.drawdownTargetSeconds <= lastPour.startSeconds
+    ) {
+      throw new InvalidDrawdownTargetError();
     }
 
     const grinders = await tx.$queryRaw<{ id: bigint; name: string }[]>`
@@ -121,7 +140,6 @@ export async function createBrew(prisma: PrismaClient, input: CreateBrewInput) {
         servings: input.servings,
         grindSetting: input.grind,
         waterTemperature: input.temperature,
-        lastPourTargetSeconds: recipe.lastPourTargetSeconds,
         drawdownTargetSeconds: recipe.drawdownTargetSeconds,
         pours: { create: scaledPours },
         orders: { create: input.orderIds.map((orderId) => ({ orderId })) },

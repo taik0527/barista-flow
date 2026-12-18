@@ -64,11 +64,6 @@ export default async function RecipesPage() {
                   {recipe.defaultGrindSetting} ・{" "}
                   {recipe.defaultWaterTemperature} ℃
                 </p>
-                {recipe.lastPourTargetSeconds !== null && (
-                  <p className="mt-2 text-[12px] text-[#806b5a]">
-                    最後の注湯：{formatTime(recipe.lastPourTargetSeconds)}
-                  </p>
-                )}
                 {recipe.drawdownTargetSeconds !== null && (
                   <p className="mt-2 text-[12px] text-[#806b5a]">
                     落ち切り：{formatTime(recipe.drawdownTargetSeconds)}

@@ -58,24 +58,30 @@ describe("注湯の進行", () => {
     expect(formatTime(125)).toBe("02:05");
   });
 
-  it("注ぎ終わりの目安時刻から落ち切り待ちに進む", () => {
-    expect(isDrawdownStage(pours, -1, 90, false)).toBe(false);
+  it("落ち切り目安の時刻になるまで最後の注湯を表示する", () => {
+    expect(isDrawdownStage(pours, -1, 100)).toBe(false);
 
-    expect(isDrawdownStage(pours, 89, 90, false)).toBe(false);
+    expect(isDrawdownStage(pours, 90, 100)).toBe(false);
 
-    expect(isDrawdownStage(pours, 90, 90, false)).toBe(true);
+    expect(isDrawdownStage(pours, 99, 100)).toBe(false);
 
-    expect(isDrawdownStage(pours, 150, 90, false)).toBe(true);
+    expect(isDrawdownStage(pours, 100, 100)).toBe(true);
+
+    expect(isDrawdownStage(pours, 150, 100)).toBe(true);
   });
 
-  it("目安がなければ手動で進み、最後の注湯より前には自動で進まない", () => {
-    expect(isDrawdownStage(pours, 150, null, false)).toBe(false);
+  it("最後の注湯と目安の間隔が短くても目安時刻に切り替える", () => {
+    expect(isDrawdownStage(pours, 74, 75)).toBe(false);
 
-    expect(isDrawdownStage(pours, 75, null, true)).toBe(true);
+    expect(isDrawdownStage(pours, 75, 75)).toBe(true);
+  });
 
-    expect(isDrawdownStage(pours, 69, 30, false)).toBe(false);
+  it("無効な目安や注湯がない場合は切り替えない", () => {
+    expect(isDrawdownStage(pours, 150, null)).toBe(false);
 
-    expect(isDrawdownStage(pours, 70, 30, false)).toBe(true);
+    expect(isDrawdownStage(pours, 150, 70)).toBe(false);
+
+    expect(isDrawdownStage([], 150, 100)).toBe(false);
   });
 });
 

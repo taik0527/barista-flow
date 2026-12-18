@@ -70,29 +70,24 @@ export function getNextPourPreview(
 }
 
 /**
- * 手動の完了操作または最後の注湯の目安時刻で落ち切り待ちを判定する。
+ * 落ち切り目安に到達したか判定する。
  */
 export function isDrawdownStage(
-  pours: Pour[],
+  pours: readonly Pour[],
   elapsed: number,
-  lastPourTargetSeconds: number | null,
-  manuallyCompleted: boolean,
+  drawdownTargetSeconds: number | null,
 ) {
-  if (elapsed < 0) {
-    return false;
-  }
-
-  if (manuallyCompleted) {
-    return true;
-  }
-
   const lastPour = pours[pours.length - 1];
 
-  if (lastPourTargetSeconds === null || !lastPour) {
+  if (
+    !lastPour ||
+    drawdownTargetSeconds === null ||
+    drawdownTargetSeconds <= lastPour.startSeconds
+  ) {
     return false;
   }
 
-  return elapsed >= Math.max(lastPourTargetSeconds, lastPour.startSeconds);
+  return elapsed >= drawdownTargetSeconds;
 }
 
 /**
