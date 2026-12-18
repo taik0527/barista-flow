@@ -105,6 +105,22 @@ npm run build              # 本番用ビルドと型検査
 
 プルリクエスト、`main` へのpush、手動実行でCIを実行する。整形・Lint・型検査・単体テストと、結合テスト・E2Eテストをそれぞれ別のジョブで確認する。結合テストとE2EテストではGitHub Actions上にローカルSupabaseを起動し、本番環境や開発環境のデータ・認証情報は使用しない。E2Eテストには本番用ビルドの検証も含まれる。
 
+`main` へのpushまたは `main` からの手動実行では、すべてのCIの成功後に本番DBへ `prisma migrate deploy` を実行し、その成功後にVercel CLIから本番デプロイする。Vercelがビルド・公開する。PRでは本番DBへの接続やデプロイを行わない。VercelのGit連携による自動デプロイは `vercel.json` で無効にする。
+
+本番用の設定はGitHubの **Settings → Secrets and variables → Actions** に登録する。値はリポジトリやチャットに記載しない。
+
+| 種類 | 名前 | 内容 |
+| --- | --- | --- |
+| Secret | `PRODUCTION_DATABASE_URL` | 本番Supabaseの `postgres` ユーザー用Session pooler（ポート5432）の接続URL。パスワードを含む。 |
+| Secret | `PRODUCTION_DATABASE_CA_CERT` | 本番SupabaseのDB用CA証明書（PEM形式、改行を含む全文）。 |
+| Secret | `VERCEL_TOKEN` | 対象プロジェクトにデプロイできるVercelアクセストークン。 |
+| Variable | `VERCEL_ORG_ID` | VercelのチームID。 |
+| Variable | `VERCEL_PROJECT_ID` | VercelのプロジェクトID。 |
+
+初回の切り替えでは、上記の値を登録し、VercelのGit連携による本番デプロイが先に動かないようにする。`vercel.json` の無効化設定が最初のマージから有効になるかは、Vercelのプロジェクト設定で確認する。順序を確実にするには、切り替え中はVercelプロジェクトのGitリポジトリ連携を一時的に解除し、この変更を `main` にマージしてCIからのデプロイを確認してから、必要に応じて再接続する。既存の本番デプロイは残る。
+
+マイグレーション失敗時はデプロイを行わない。マイグレーション後にVercelのビルドが失敗した場合、DBだけ更新された状態になるため、旧アプリとの互換性を保つDB変更を行う。失敗を解消した後はGitHub Actionsの `CI` を `main` から手動実行できる。マイグレーションとデプロイの同時実行を避けるため、`main` の実行中に新しいpushがあっても実行中のワークフローはキャンセルしない。
+
 ### 第1リリース前の残タスク
 
 - PC・スマートフォンでログインから注文・抽出・履歴・メモ・おすすめ登録までを通して確認する。
