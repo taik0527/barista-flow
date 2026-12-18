@@ -439,7 +439,7 @@ test("落ち切り目安の時刻まで最後の注湯を表示する", async ({
 
   await expect(
     page.getByRole("button", { name: "完成", exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 
   await page.clock.fastForward(9_000);
 
@@ -451,6 +451,10 @@ test("落ち切り目安の時刻まで最後の注湯を表示する", async ({
     page
       .getByRole("region", { name: "抽出の進行" })
       .getByText("落ち切り", { exact: true }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("button", { name: "完成", exact: true }),
   ).toBeVisible();
 
   await page.reload();

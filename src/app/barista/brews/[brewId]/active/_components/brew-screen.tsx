@@ -60,6 +60,14 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
 
   const isLastPour = state.current !== null && state.next === null;
 
+  const canFinishWithoutTarget =
+    brew.drawdownTargetSeconds === null && isLastPour;
+
+  const showFinishButton =
+    !finished &&
+    startedAt !== null &&
+    (drawdownReached || canFinishWithoutTarget);
+
   const displayedPour = startedAt === null ? brew.pours[0] : state.current;
 
   const displayedIndex = startedAt === null ? 0 : state.currentIndex;
@@ -250,7 +258,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
             </button>
           </div>
         )}
-        {!finished && startedAt !== null && isLastPour && (
+        {showFinishButton && (
           <button
             className={`${primaryButtonClassName} mt-8`}
             disabled={saving}
