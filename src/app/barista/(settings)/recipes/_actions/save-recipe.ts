@@ -54,7 +54,6 @@ export async function saveRecipe(form: FormData): Promise<SaveRecipeResult> {
     defaultGrinderId: form.get("defaultGrinderId"),
     defaultGrindSetting: form.get("defaultGrindSetting"),
     defaultWaterTemperature: form.get("defaultWaterTemperature"),
-    lastPourTargetSeconds: form.get("lastPourTargetSeconds"),
     drawdownTargetSeconds: form.get("drawdownTargetSeconds"),
     pours,
   });
@@ -66,7 +65,8 @@ export async function saveRecipe(form: FormData): Promise<SaveRecipeResult> {
   ) {
     return {
       status: "error",
-      message: "入力内容と注湯時刻の順番を確認してください。",
+      message:
+        "入力内容を確認し、落ち切りの目安は最後の注湯開始時刻より後に設定してください。",
     };
   }
 

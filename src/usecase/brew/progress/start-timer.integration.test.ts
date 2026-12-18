@@ -5,7 +5,6 @@ import { servingsSchema } from "@/domain/brew/scale";
 import { createBrew } from "@/usecase/brew/preparation/create-brew";
 import { getActiveBrew } from "@/usecase/brew/progress/get-active-brew";
 import { finishBrew } from "@/usecase/brew/progress/finish-brew";
-import { finishPouring } from "@/usecase/brew/progress/finish-pouring";
 import { startTimer } from "@/usecase/brew/progress/start-timer";
 
 afterAll(async () => {
@@ -45,7 +44,6 @@ it("手動開始まで待機し、開始時刻を維持して完成する", asyn
       defaultGrinderId: grinder.id,
       defaultGrindSetting: 5,
       defaultWaterTemperature: 92,
-      lastPourTargetSeconds: 90,
       drawdownTargetSeconds: 120,
       pours: { create: [{ position: 1, startSeconds: 0, waterGrams: 224 }] },
     },
@@ -79,16 +77,12 @@ it("手動開始まで待機し、開始時刻を維持して完成する", asyn
     pours: [{ startSeconds: 0, grams: 224, note: null }],
   });
 
-  await expect(finishPouring(prisma, id)).rejects.toThrow();
-
   await prisma.recipe.update({
     where: { id: recipe.id },
-    data: { lastPourTargetSeconds: 150, drawdownTargetSeconds: 180 },
+    data: { drawdownTargetSeconds: 180 },
   });
 
   expect((await getActiveBrew(prisma, id))?.drawdownTargetSeconds).toBe(120);
-
-  expect((await getActiveBrew(prisma, id))?.lastPourTargetSeconds).toBe(90);
 
   await expect(finishBrew(prisma, id)).rejects.toThrow(
     "抽出タイマーを開始してください。",
@@ -104,10 +98,6 @@ it("手動開始まで待機し、開始時刻を維持して完成する", asyn
   expect(first.startedAt).toEqual(second.startedAt);
 
   expect((await getActiveBrew(prisma, id))?.startedAt).toEqual(first.startedAt);
-
-  await finishPouring(prisma, id);
-
-  expect((await getActiveBrew(prisma, id))?.pouringCompleted).toBe(true);
 
   const completedAt = new Date(first.startedAt.getTime() + 125_000);
 
@@ -148,6 +138,4 @@ it("手動開始まで待機し、開始時刻を維持して完成する", asyn
   expect(savedOrder.status).toBe("COMPLETED");
 
   await expect(startTimer(prisma, id)).rejects.toThrow();
-
-  await expect(finishPouring(prisma, id)).rejects.toThrow();
 });

@@ -11,13 +11,13 @@ export function BrewTimeline({
   elapsed,
   started,
   currentIndex,
-  pouringCompleted,
+  drawdownReached,
 }: {
   brew: ActiveBrew;
   elapsed: number;
   started: boolean;
   currentIndex: number;
-  pouringCompleted: boolean;
+  drawdownReached: boolean;
 }) {
   const { pours } = brew;
 
@@ -65,7 +65,7 @@ export function BrewTimeline({
               );
 
               const current =
-                started && !pouringCompleted && currentIndex === index;
+                started && !drawdownReached && currentIndex === index;
 
               return (
                 <li
@@ -77,18 +77,12 @@ export function BrewTimeline({
                   <span className="absolute left-1/2 top-[-11px] h-4 w-px bg-[#ad9581]" />
                   <span className="block">{formatTime(pour.startSeconds)}</span>
                   <span className="mt-1 block">{cumulative} g</span>
-                  {index === pours.length - 1 &&
-                    brew.lastPourTargetSeconds !== null && (
-                      <span className="mt-1 block text-xs font-normal">
-                        注ぎ終わり {formatTime(brew.lastPourTargetSeconds)}
-                      </span>
-                    )}
                 </li>
               );
             })}
             <li
-              aria-current={pouringCompleted ? "step" : undefined}
-              className={`absolute right-0 top-0 w-32 translate-x-1/2 pt-3 text-center text-sm tabular-nums ${pouringCompleted ? "font-semibold text-[#382319]" : "text-[#806b5a]"}`}
+              aria-current={drawdownReached ? "step" : undefined}
+              className={`absolute right-0 top-0 w-32 translate-x-1/2 pt-3 text-center text-sm tabular-nums ${drawdownReached ? "font-semibold text-[#382319]" : "text-[#806b5a]"}`}
             >
               <span className="absolute left-1/2 top-[-11px] h-4 w-px bg-[#ad9581]" />
               <span className="block">

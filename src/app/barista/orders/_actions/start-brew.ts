@@ -6,7 +6,10 @@ import { revalidatePath } from "next/cache";
 
 import { requireBarista } from "@/lib/auth/require-barista";
 
-import { createBrew } from "@/usecase/brew/preparation/create-brew";
+import {
+  createBrew,
+  InvalidDrawdownTargetError,
+} from "@/usecase/brew/preparation/create-brew";
 
 import { startSchema } from "./start-brew-schema";
 
@@ -42,7 +45,11 @@ export async function startBrew(form: FormData): Promise<StartBrewResult> {
     revalidatePath("/barista/orders");
 
     return { status: "success", brewId: brewId.toString() };
-  } catch {
+  } catch (error) {
+    if (error instanceof InvalidDrawdownTargetError) {
+      return { status: "error", message: error.message };
+    }
+
     return {
       status: "error",
       message: "抽出を開始できませんでした。注文と条件を確認してください。",

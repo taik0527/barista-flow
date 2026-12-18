@@ -13,7 +13,6 @@ import {
 } from "@/domain/brew/timeline";
 
 import { finishBrewAction } from "../_actions/finish-brew";
-import { finishPouringAction } from "../_actions/finish-pouring";
 import { startTimerAction } from "../_actions/start-timer";
 import { BrewPreview } from "./brew-preview";
 import { BrewTimeline } from "./brew-timeline";
@@ -31,10 +30,6 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
   );
 
   const [finished, setFinished] = useState(false);
-
-  const [manuallyCompleted, setManuallyCompleted] = useState(
-    brew.pouringCompleted,
-  );
 
   const [saving, setSaving] = useState(false);
 
@@ -57,11 +52,10 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
 
   const state = getPourState(brew.pours, startedAt === null ? -1 : seconds);
 
-  const pouringCompleted = isDrawdownStage(
+  const drawdownReached = isDrawdownStage(
     brew.pours,
     startedAt === null ? -1 : seconds,
-    brew.lastPourTargetSeconds,
-    manuallyCompleted,
+    brew.drawdownTargetSeconds,
   );
 
   const isLastPour = state.current !== null && state.next === null;
@@ -74,7 +68,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
     startedAt === null ? (displayedPour?.grams ?? 0) : state.cumulative;
 
   const preview =
-    startedAt !== null && !finished && !pouringCompleted
+    startedAt !== null && !finished && !drawdownReached
       ? getNextPourPreview(brew.pours, seconds)
       : null;
 
@@ -87,25 +81,6 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
   const amountSize = isPourDeemphasized
     ? "text-[clamp(2rem,3vw,2.75rem)]"
     : "text-[clamp(3.5rem,8vw,6.5rem)]";
-
-  /**
-   * 最後の注湯を終えたことを保存する。
-   */
-  const finishPouring = async () => {
-    setSaving(true);
-
-    setError("");
-
-    try {
-      await finishPouringAction(brew.id);
-
-      setManuallyCompleted(true);
-    } catch {
-      setError("注湯の状態を保存できませんでした。もう一度お試しください。");
-    } finally {
-      setSaving(false);
-    }
-  };
 
   /**
    * 開始時刻を保存してタイマーを動かす。
@@ -205,16 +180,11 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
           <div aria-live="polite" aria-atomic="true">
             {finished ? (
               <p className="text-3xl text-[#382319]">抽出完了</p>
-            ) : pouringCompleted ? (
+            ) : drawdownReached ? (
               <>
                 <p className="font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,4rem)] leading-tight text-[#382319]">
-                  落ち切りを待つ
+                  落ち切り
                 </p>
-                {brew.drawdownTargetSeconds !== null && (
-                  <p className="mt-5 text-base text-[#806b5a] tabular-nums">
-                    落ち切り {formatTime(brew.drawdownTargetSeconds)}
-                  </p>
-                )}
               </>
             ) : displayedPour ? (
               <>
@@ -253,6 +223,12 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
           {preview && <BrewPreview {...preview} />}
         </div>
 
+        {brew.drawdownTargetSeconds === null && (
+          <p role="alert" className="mt-5 text-sm text-[#a5362e]">
+            この抽出には有効な落ち切りの目安がありません。落ち切りを確認して完成してください。
+          </p>
+        )}
+
         {(error || soundError) && (
           <div
             className="mt-5 w-full max-w-4xl text-sm text-[#a5362e]"
@@ -274,20 +250,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
             </button>
           </div>
         )}
-        {!finished &&
-          startedAt !== null &&
-          isLastPour &&
-          brew.lastPourTargetSeconds === null &&
-          !pouringCompleted && (
-            <button
-              className={`${primaryButtonClassName} mt-8`}
-              disabled={saving}
-              onClick={finishPouring}
-            >
-              {saving ? "保存中…" : "注ぎ終えた"}
-            </button>
-          )}
-        {!finished && startedAt !== null && pouringCompleted && (
+        {!finished && startedAt !== null && isLastPour && (
           <button
             className={`${primaryButtonClassName} mt-8`}
             disabled={saving}
@@ -303,7 +266,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
         elapsed={elapsed}
         started={startedAt !== null}
         currentIndex={state.currentIndex}
-        pouringCompleted={pouringCompleted}
+        drawdownReached={drawdownReached}
       />
     </main>
   );

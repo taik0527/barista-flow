@@ -139,7 +139,11 @@ test("注文から抽出を完成し、おすすめと履歴を確認する", as
 
   await page.getByRole("button", { name: "スタート" }).click();
 
-  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "抽出の進行" })
+      .getByText("落ち切り", { exact: true }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "完成", exact: true }).click();
 
@@ -275,7 +279,7 @@ test("豆の編集画面を開く", async ({ page }) => {
 });
 
 test("抽出の進行と画面の再表示を確認する", async ({ page }, testInfo) => {
-  await prepareBrewTimeline(false);
+  await prepareBrewTimeline(100);
 
   await login(page);
 
@@ -367,23 +371,33 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
 
   await expect(page.getByRole("button", { name: "スタート" })).toHaveCount(0);
 
-  await page.clock.fastForward(45_000);
+  await page.clock.fastForward(25_000);
 
-  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+  await expect(page.getByText(/224\s*g\s*まで注ぐ/)).toBeVisible();
+
+  await page.clock.fastForward(40_000);
+
+  await expect(
+    page
+      .getByRole("region", { name: "抽出の進行" })
+      .getByText("落ち切り", { exact: true }),
+  ).toBeVisible();
 
   await page.reload();
 
-  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "抽出の進行" })
+      .getByText("落ち切り", { exact: true }),
+  ).toBeVisible();
 
   await expect(
     page.getByRole("button", { name: "完成", exact: true }),
   ).toBeVisible();
 });
 
-test("目安時間がない場合は手動で落ち切り待ちに進み復元する", async ({
-  page,
-}) => {
-  await prepareBrewTimeline(true);
+test("落ち切り目安の時刻まで最後の注湯を表示する", async ({ page }) => {
+  await prepareBrewTimeline(75);
 
   await login(page);
 
@@ -397,19 +411,51 @@ test("目安時間がない場合は手動で落ち切り待ちに進み復元�
 
   await page.getByRole("button", { name: "スタート" }).click();
 
-  await page.clock.fastForward(70_000);
+  await page.clock.fastForward(65_000);
 
   await expect(page.getByText(/224\s*g\s*まで注ぐ/)).toBeVisible();
 
-  await page.getByRole("button", { name: "注ぎ終えた" }).click();
-
-  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
-
-  await page.reload();
-
-  await expect(page.getByText("落ち切りを待つ")).toBeVisible();
+  await expect(page.getByRole("button", { name: "注ぎ終えた" })).toHaveCount(0);
 
   await expect(
     page.getByRole("button", { name: "完成", exact: true }),
   ).toBeVisible();
+
+  await page.clock.fastForward(9_000);
+
+  await expect(page.getByText(/224\s*g\s*まで注ぐ/)).toBeVisible();
+
+  await page.clock.fastForward(1_000);
+
+  await expect(
+    page
+      .getByRole("region", { name: "抽出の進行" })
+      .getByText("落ち切り", { exact: true }),
+  ).toBeVisible();
+
+  await page.reload();
+
+  await expect(
+    page
+      .getByRole("region", { name: "抽出の進行" })
+      .getByText("落ち切り", { exact: true }),
+  ).toBeVisible();
+});
+
+test("目安のないレシピは抽出前に編集を促す", async ({ page }) => {
+  await prepareBrewTimeline(null);
+
+  await login(page);
+
+  await addOrder(page);
+
+  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
+
+  await page.getByRole("button", { name: "1件の注文を抽出する" }).click();
+
+  await expect(
+    page.getByRole("alert").filter({ hasText: "レシピの落ち切りの目安" }),
+  ).toBeVisible();
+
+  await expect(page).toHaveURL(/\/barista\/orders$/);
 });
