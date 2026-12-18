@@ -58,15 +58,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
     brew.drawdownTargetSeconds,
   );
 
-  const isLastPour = state.current !== null && state.next === null;
-
-  const canFinishWithoutTarget =
-    brew.drawdownTargetSeconds === null && isLastPour;
-
-  const showFinishButton =
-    !finished &&
-    startedAt !== null &&
-    (drawdownReached || canFinishWithoutTarget);
+  const showFinishButton = !finished && startedAt !== null && drawdownReached;
 
   const displayedPour = startedAt === null ? brew.pours[0] : state.current;
 
@@ -230,12 +222,6 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
           </div>
           {preview && <BrewPreview {...preview} />}
         </div>
-
-        {brew.drawdownTargetSeconds === null && (
-          <p role="alert" className="mt-5 text-sm text-[#a5362e]">
-            この抽出には有効な落ち切りの目安がありません。落ち切りを確認して完成してください。
-          </p>
-        )}
 
         {(error || soundError) && (
           <div

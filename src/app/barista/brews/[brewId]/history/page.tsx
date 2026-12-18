@@ -138,11 +138,7 @@ export default async function BrewHistoryDetailPage({
             </div>
             <div>
               <dt>落ち切りの目安</dt>
-              <dd>
-                {brew.drawdownTargetSeconds === null
-                  ? "—"
-                  : formatTime(brew.drawdownTargetSeconds)}
-              </dd>
+              <dd>{formatTime(brew.drawdownTargetSeconds)}</dd>
             </div>
             <div>
               <dt>落ち切り時間</dt>

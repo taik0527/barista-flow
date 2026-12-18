@@ -77,8 +77,6 @@ describe("注湯の進行", () => {
   });
 
   it("無効な目安や注湯がない場合は切り替えない", () => {
-    expect(isDrawdownStage(pours, 150, null)).toBe(false);
-
     expect(isDrawdownStage(pours, 150, 70)).toBe(false);
 
     expect(isDrawdownStage([], 150, 100)).toBe(false);
@@ -178,11 +176,9 @@ describe("レシピの進行ゲージ", () => {
     expect(getTimelineProgress(pours, 150, 105)).toBe(1);
   });
 
-  it("落ち切りの時刻が不明または最後の注湯より前なら、その先を推測しない", () => {
-    expect(getTimelineProgress(pours, 150, null)).toBeCloseTo(2 / 3);
-
+  it("落ち切りの時刻が最後の注湯より前なら、その先を推測しない", () => {
     expect(getTimelineProgress(pours, 150, 40)).toBeCloseTo(2 / 3);
 
-    expect(getTimelineProgress([], 150, null)).toBe(0);
+    expect(getTimelineProgress([], 150, 100)).toBe(0);
   });
 });

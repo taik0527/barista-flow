@@ -86,10 +86,7 @@ export async function createBrew(prisma: PrismaClient, input: CreateBrewInput) {
 
     const lastPour = recipe.pours[recipe.pours.length - 1];
 
-    if (
-      recipe.drawdownTargetSeconds === null ||
-      recipe.drawdownTargetSeconds <= lastPour.startSeconds
-    ) {
+    if (recipe.drawdownTargetSeconds <= lastPour.startSeconds) {
       throw new InvalidDrawdownTargetError();
     }
 

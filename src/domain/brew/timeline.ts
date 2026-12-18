@@ -75,15 +75,11 @@ export function getNextPourPreview(
 export function isDrawdownStage(
   pours: readonly Pour[],
   elapsed: number,
-  drawdownTargetSeconds: number | null,
+  drawdownTargetSeconds: number,
 ) {
   const lastPour = pours[pours.length - 1];
 
-  if (
-    !lastPour ||
-    drawdownTargetSeconds === null ||
-    drawdownTargetSeconds <= lastPour.startSeconds
-  ) {
+  if (!lastPour || drawdownTargetSeconds <= lastPour.startSeconds) {
     return false;
   }
 
@@ -96,7 +92,7 @@ export function isDrawdownStage(
 export function getTimelineProgress(
   pours: readonly Pour[],
   elapsed: number,
-  drawdownTargetSeconds: number | null,
+  drawdownTargetSeconds: number,
 ) {
   if (pours.length === 0 || elapsed < pours[0].startSeconds) {
     return 0;
@@ -104,9 +100,7 @@ export function getTimelineProgress(
 
   const lastPour = pours[pours.length - 1];
 
-  const knownDrawdown =
-    drawdownTargetSeconds !== null &&
-    drawdownTargetSeconds > lastPour.startSeconds;
+  const knownDrawdown = drawdownTargetSeconds > lastPour.startSeconds;
 
   const times = pours.map((pour) => pour.startSeconds);
 
