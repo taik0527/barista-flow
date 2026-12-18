@@ -14,7 +14,7 @@ runs:
       shell: bash
     - name: ローカルSupabaseを起動
       id: start_supabase
-      run: npx supabase start > /dev/null
+      run: npx supabase start -x studio,postgres-meta,mailpit,realtime,edge-runtime,logflare,vector > /dev/null
       shell: bash
     - name: Supabase起動失敗時のポート情報を表示
       if: ${{ failure() && steps.start_supabase.outcome == 'failure' }}
