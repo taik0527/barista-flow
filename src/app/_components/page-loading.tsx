@@ -3,10 +3,7 @@
  */
 export function PageLoading() {
   return (
-    <main
-      className="grid min-h-[calc(100dvh-64px)] place-items-center max-[767px]:min-h-[calc(100dvh-56px)]"
-      role="status"
-    >
+    <main className="grid min-h-dvh place-items-center" role="status">
       <span className="sr-only">読み込み中</span>
       <span
         aria-hidden="true"

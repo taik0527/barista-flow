@@ -42,17 +42,7 @@ export function BrewSettings({
 
   const [pending, setPending] = useState(false);
 
-  const selectionKey = selected.map((order) => order.id).join(",");
-
-  const [servingsOverride, setServingsOverride] = useState<{
-    key: string;
-    value: string;
-  } | null>(null);
-
-  const servings =
-    servingsOverride?.key === selectionKey
-      ? servingsOverride.value
-      : String(Math.max(1, selected.length));
+  const servings = Math.max(1, selected.length);
 
   const [recipeSelection, setRecipeSelection] = useState<{
     key: string;
@@ -110,10 +100,10 @@ export function BrewSettings({
 
   const recipe = options.recipes.find((item) => item.id === recipeId);
 
-  const servingsParsed = servingsSchema.safeParse(Number(servings));
+  const servingsParsed = servingsSchema.safeParse(servings);
 
   const amounts =
-    recipe && servingsParsed.success
+    selected.length > 0 && recipe && servingsParsed.success
       ? calculateBrewAmounts(
           recipe.coffeeGrams,
           recipe.pours,
@@ -158,9 +148,17 @@ export function BrewSettings({
 
   return (
     <aside
-      className="sticky top-4 min-w-0 max-h-[calc(100dvh-32px)] overflow-y-auto rounded-xl border border-[#e8ded2] bg-[#fdfbf7] p-6 max-[767px]:static max-[767px]:max-h-none max-[767px]:overflow-visible max-[767px]:px-4 max-[767px]:py-5"
-      aria-label="抽出条件"
+      className="sticky top-4 min-w-0 max-h-[calc(100dvh-32px)] overflow-y-auto border-l border-[#dfd2c5] pl-10 max-[767px]:static max-[767px]:max-h-none max-[767px]:overflow-visible max-[767px]:border-l-0 max-[767px]:pl-0"
+      aria-labelledby="brew-settings-title"
     >
+      <div className="flex min-h-16 items-center border-b border-[#bba99a] pb-4">
+        <h2
+          id="brew-settings-title"
+          className="m-0 font-[family-name:var(--font-display)] text-[clamp(1.5rem,2.2vw,2rem)] leading-normal text-[#382319]"
+        >
+          抽出条件
+        </h2>
+      </div>
       <form
         onSubmit={async (event) => {
           event.preventDefault();
@@ -187,7 +185,7 @@ export function BrewSettings({
             setPending(false);
           }
         }}
-        className="grid grid-cols-2 gap-x-4 gap-y-5 max-[380px]:grid-cols-1 [&_label]:grid [&_label]:min-w-0 [&_label]:gap-[6px] [&_label]:text-sm [&_label]:font-semibold [&_input:not([type=hidden])]:w-full [&_input:not([type=hidden])]:min-w-0 [&_input:not([type=hidden])]:rounded-lg [&_input:not([type=hidden])]:border [&_input:not([type=hidden])]:border-[#d8c7b6] [&_input:not([type=hidden])]:bg-white [&_input:not([type=hidden])]:p-[10px] [&_input:not([type=hidden])]:text-base [&_input:not([type=hidden])]:text-[#382319] [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-lg [&_select]:border [&_select]:border-[#d8c7b6] [&_select]:bg-white [&_select]:p-[10px] [&_select]:text-base [&_select]:text-[#382319]"
+        className="mt-5 grid gap-y-3 [&_label]:grid [&_label]:min-w-0 [&_label]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] [&_label]:items-center [&_label]:gap-3 [&_label]:text-sm [&_label]:font-medium [&_input:not([type=hidden])]:min-h-11 [&_input:not([type=hidden])]:w-full [&_input:not([type=hidden])]:min-w-0 [&_input:not([type=hidden])]:rounded-md [&_input:not([type=hidden])]:border [&_input:not([type=hidden])]:border-[#cbb9aa] [&_input:not([type=hidden])]:bg-transparent [&_input:not([type=hidden])]:px-3 [&_input:not([type=hidden])]:py-2 [&_input:not([type=hidden])]:text-base [&_input:not([type=hidden])]:font-normal [&_input:not([type=hidden])]:text-[#382319] [&_select]:min-h-11 [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-md [&_select]:border [&_select]:border-[#cbb9aa] [&_select]:bg-transparent [&_select]:px-3 [&_select]:py-2 [&_select]:text-base [&_select]:font-normal [&_select]:text-[#382319]"
       >
         {selected.map((order) => (
           <input key={order.id} type="hidden" name="orders" value={order.id} />
@@ -221,24 +219,6 @@ export function BrewSettings({
               </option>
             ))}
           </select>
-        </label>
-        <label>
-          抽出杯数
-          <input
-            type="number"
-            name="servings"
-            min="0.01"
-            max="100"
-            step="0.01"
-            value={servings}
-            onChange={(event) =>
-              setServingsOverride({
-                key: selectionKey,
-                value: event.target.value,
-              })
-            }
-            required
-          />
         </label>
         <label>
           グラインダー
@@ -331,11 +311,15 @@ export function BrewSettings({
             required
           />
         </label>
-        <div className="col-span-full">
-          <BrewAmounts amounts={amounts} hasRecipe={Boolean(recipe)} />
+        <div className="mt-2">
+          <BrewAmounts
+            amounts={amounts}
+            hasRecipe={Boolean(recipe)}
+            servings={selected.length}
+          />
         </div>
         {lookupError && (
-          <div className="col-span-full m-0 text-[#a4372b]" role="alert">
+          <div className="m-0 text-[#a4372b]" role="alert">
             <p>おすすめ条件を読み込めませんでした。</p>
             <button type="button" onClick={retryLookup}>
               再読み込み
@@ -343,26 +327,23 @@ export function BrewSettings({
           </div>
         )}
         {error && (
-          <p role="alert" className="col-span-full m-0 text-[#a4372b]">
+          <p role="alert" className="m-0 text-[#a4372b]">
             {error}
           </p>
         )}
         <button
           type="submit"
-          className={`${primaryButtonBaseClassName} col-span-full w-full px-5 py-[14px] hover:enabled:bg-[#79523a] disabled:cursor-default disabled:opacity-50`}
+          className={`${primaryButtonBaseClassName} mt-2 w-full px-5 py-[17px] hover:enabled:bg-[#79523a] disabled:cursor-default disabled:opacity-50`}
           disabled={
             pending ||
             selected.length === 0 ||
+            !servingsParsed.success ||
             Boolean(activeBrewId) ||
             checking ||
             lookupError
           }
         >
-          {pending
-            ? "開始中…"
-            : selected.length > 0
-              ? `${selected.length}件の注文を抽出する`
-              : "注文を選んで抽出する"}
+          {pending ? "開始中…" : "抽出する"}
         </button>
       </form>
     </aside>

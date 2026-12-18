@@ -43,7 +43,7 @@ export default async function BrewDetailPage({
   }
 
   return (
-    <main className="grid min-h-[calc(100dvh-64px)] place-items-center p-6 max-[767px]:min-h-[calc(100dvh-56px)]">
+    <main className="grid min-h-dvh place-items-center p-6">
       <section className="rounded-[15px] border border-[#e8ded2] bg-[#fdfbf7] shadow-[0_5px_25px_#6b4b2e09] w-full max-w-[620px] p-[25px] max-[520px]:p-[22px]">
         <h1 className="mt-3 mb-[7px] font-semibold text-[clamp(25px,2.4vw,35px)] leading-[1.5] tracking-[0.04em]">
           抽出完了

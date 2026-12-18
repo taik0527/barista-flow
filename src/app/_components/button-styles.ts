@@ -5,6 +5,12 @@ export const secondaryButtonClassName =
   "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-[#d8c7b6] bg-[#fdfbf7] px-[14px] py-[10px] font-bold text-[#603d2a] no-underline hover:bg-[#f8f2ea] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#c99b70]";
 
 /**
+ * 控えめなテキスト操作の共通スタイルを定義する。
+ */
+export const textActionClassName =
+  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent px-3 text-sm font-medium text-[#765a48] no-underline hover:bg-[#efe5da] hover:text-[#382319] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#c99b70]";
+
+/**
  * メインボタンの共通となる色・形・フォーカス表示を定義する。
  */
 export const primaryButtonBaseClassName =
