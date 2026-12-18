@@ -34,10 +34,12 @@ export function useCloseModal() {
  */
 export function ModalButton({
   triggerLabel,
+  triggerClassName = secondaryButtonClassName,
   title,
   children,
 }: {
   triggerLabel: string;
+  triggerClassName?: string;
   title: string;
   children: React.ReactNode;
 }) {
@@ -55,7 +57,7 @@ export function ModalButton({
     <>
       <button
         type="button"
-        className={secondaryButtonClassName}
+        className={triggerClassName}
         aria-label={title}
         onClick={() => {
           setOpen(true);

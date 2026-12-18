@@ -25,12 +25,14 @@ type StartBrewResult =
 export async function startBrew(form: FormData): Promise<StartBrewResult> {
   await requireBarista();
 
+  const orderIds = form.getAll("orders");
+
   const startBrewParsed = startSchema.safeParse({
-    orderIds: form.getAll("orders"),
+    orderIds,
     recipeId: form.get("recipe"),
     grinderId: form.get("grinder"),
     dripperId: form.get("dripper"),
-    servings: Number(form.get("servings")),
+    servings: orderIds.length,
     grind: form.get("grind"),
     temperature: form.get("temperature"),
   });

@@ -26,14 +26,34 @@ async function login(page: Page) {
 
   await expect(page).toHaveURL(/\/barista\/orders$/);
 
-  await expect(page.getByRole("heading", { name: "注文一覧" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "注文", exact: true }),
+  ).toBeVisible();
 }
 
 /**
  * メニューから指定したバリスタ画面に移動する。
  */
 async function navigate(page: Page, label: string) {
-  const menu = page.getByRole("button", { name: "メニューを開く" });
+  if (label === "注文一覧") {
+    await page.getByRole("link", { name: "← 注文へ" }).click();
+
+    return;
+  }
+
+  const navigation = page.getByRole("navigation", { name: "管理メニュー" });
+
+  const inManagement = await navigation.isVisible();
+
+  if (!inManagement) {
+    await page.getByRole("link", { name: "管理", exact: true }).click();
+
+    await expect(page).toHaveURL(/\/barista\/beans$/);
+  }
+
+  await expect(navigation).toBeVisible();
+
+  const menu = navigation.getByRole("button", { name: "メニューを開く" });
 
   const mobile = await menu.isVisible();
 
@@ -41,10 +61,7 @@ async function navigate(page: Page, label: string) {
     await menu.click();
   }
 
-  await page
-    .getByRole("navigation", { name: "メインメニュー" })
-    .getByRole("link", { name: label, exact: true })
-    .click();
+  await navigation.getByRole("link", { name: label, exact: true }).click();
 }
 
 /**
@@ -66,12 +83,40 @@ async function addOrder(page: Page) {
   await expect(dialog).not.toBeVisible();
 
   await expect(
-    page.getByRole("checkbox", { name: /テストブレンド/ }),
+    page.getByRole("checkbox", { name: /テストブレンド/ }).first(),
   ).toBeVisible();
 }
 
 test.beforeEach(async () => {
   await prepareDatabase();
+});
+
+test("管理メニューから豆・レシピ・器具へ移動できる", async ({ page }) => {
+  await login(page);
+
+  await page.getByRole("link", { name: "管理", exact: true }).click();
+
+  await expect(page.getByRole("heading", { name: "豆の管理" })).toBeVisible();
+
+  await navigate(page, "レシピ");
+
+  await expect(
+    page.getByRole("heading", { name: "レシピの管理" }),
+  ).toBeVisible();
+
+  await navigate(page, "器具");
+
+  await expect(page.getByRole("heading", { name: "器具の管理" })).toBeVisible();
+
+  await navigate(page, "豆");
+
+  await expect(page.getByRole("heading", { name: "豆の管理" })).toBeVisible();
+
+  await navigate(page, "注文一覧");
+
+  await expect(
+    page.getByRole("heading", { name: "注文", exact: true }),
+  ).toBeVisible();
 });
 
 test("豆をキーボードで選べて、注文と器具のモーダルを閉じられる", async ({
@@ -112,14 +157,74 @@ test("豆をキーボードで選べて、注文と器具のモーダルを閉�
   await expect(equipmentDialog).not.toBeVisible();
 });
 
-test("注文から抽出を完成し、おすすめと履歴を確認する", async ({ page }) => {
+test("注文数に応じて抽出杯数と分量が決まる", async ({ page }) => {
   await login(page);
 
   await addOrder(page);
 
-  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
+  await addOrder(page);
 
-  const startBrew = page.getByRole("button", { name: "1件の注文を抽出する" });
+  const orders = page.getByRole("checkbox", { name: /テストブレンド/ });
+
+  const amounts = page.getByRole("region", { name: "今回の抽出量" });
+
+  await expect(page.locator("time").first()).toHaveText(/^\d{2}:\d{2}$/);
+
+  await expect(amounts).toHaveText(/杯数\s*—\s*豆\s*—\s*お湯\s*—/);
+
+  await orders.first().check();
+
+  await expect(amounts).toContainText("1 杯");
+
+  await expect(amounts).toContainText("14.0 g");
+
+  await expect(amounts).toContainText("224.0 g");
+
+  await orders.nth(1).check();
+
+  await expect(amounts).toContainText("2 杯");
+
+  await expect(amounts).toContainText("28.0 g");
+
+  await expect(amounts).toContainText("448.0 g");
+
+  await orders.first().uncheck();
+
+  await expect(amounts).toContainText("1 杯");
+
+  await orders.nth(1).uncheck();
+
+  await expect(amounts).toHaveText(/杯数\s*—\s*豆\s*—\s*お湯\s*—/);
+
+  await orders.first().check();
+
+  await orders.nth(1).check();
+
+  await expect(page.getByText("各投の注湯量")).toHaveCount(0);
+
+  await expect(page.locator('input[name="servings"]')).toHaveCount(0);
+
+  await page.getByRole("button", { name: "抽出する", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/barista\/brews\/\d+\/active$/);
+
+  await expect(page.getByText(/448\s*g\s*まで注ぐ/)).toBeVisible();
+});
+
+test("注文から抽出を完成し、おすすめと履歴を確認する", async ({ page }) => {
+  await login(page);
+
+  await expect(page.getByRole("button", { name: "注文を追加" })).toHaveText(
+    "追加",
+  );
+
+  await addOrder(page);
+
+  const startBrew = page.getByRole("button", { name: "抽出する", exact: true });
+
+  await expect(startBrew).toBeDisabled();
+
+  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
 
   await expect(startBrew).toBeEnabled();
 
@@ -195,15 +300,67 @@ test("注文をキャンセルし、注文履歴で確認する", async ({ page 
 
   await addOrder(page);
 
+  const menu = page.getByRole("button", { name: /注文 \d+ の操作/ });
+
+  await expect(
+    page.getByRole("button", { name: /注文 \d+ をキャンセル/ }),
+  ).toHaveCount(0);
+
+  await menu.focus();
+
+  await page.keyboard.press("Enter");
+
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+
+  await page.keyboard.press("Escape");
+
+  await expect(menu).toBeFocused();
+
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+
+  await menu.click();
+
   await page.getByRole("button", { name: /注文 \d+ をキャンセル/ }).click();
 
   await expect(page.getByText("受付済みの注文はありません。")).toBeVisible();
 
   await navigate(page, "注文履歴");
 
-  await expect(page.getByText("キャンセル", { exact: false })).toBeVisible();
+  const history = page.getByRole("region", { name: "注文履歴" });
 
-  await expect(page.getByText(/テストブレンド/)).toBeVisible();
+  await expect(history.getByText("キャンセル", { exact: false })).toBeVisible();
+
+  await expect(history.getByText(/テストブレンド/)).toBeVisible();
+});
+
+test("抽出中に注文一覧へ移動し、同じ抽出へ戻れる", async ({ page }) => {
+  await prepareBrewTimeline(100);
+
+  await login(page);
+
+  await addOrder(page);
+
+  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
+
+  await page.getByRole("button", { name: "抽出する", exact: true }).click();
+
+  await page.getByRole("button", { name: "スタート" }).click();
+
+  await expect(page.getByLabel(/^経過時間/)).toBeVisible();
+
+  const activeUrl = page.url();
+
+  await page.getByRole("link", { name: "← 注文へ" }).click();
+
+  await expect(page).toHaveURL(/\/barista\/orders$/);
+
+  await page.getByRole("link", { name: "抽出に戻る" }).click();
+
+  await expect(page).toHaveURL(activeUrl);
+
+  await expect(page.getByLabel(/^経過時間/)).toBeVisible();
+
+  await expect(page.getByRole("button", { name: "スタート" })).toHaveCount(0);
 });
 
 test("レシピの分量と初期条件を編集する", async ({ page }) => {
@@ -278,6 +435,64 @@ test("豆の編集画面を開く", async ({ page }) => {
   );
 });
 
+test("PCの抽出画面が各段階で一画面に収まる", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "pc", "PC画面の表示を確認するため");
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  await prepareBrewTimeline(100);
+
+  await login(page);
+
+  await addOrder(page);
+
+  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
+
+  await page.getByRole("button", { name: "抽出する", exact: true }).click();
+
+  await expect(page.getByRole("button", { name: "スタート" })).toBeVisible();
+
+  const timeline = page.getByRole("region", { name: "注湯の手順" });
+
+  const initialTimeline = await timeline.boundingBox();
+
+  const expectScreenFits = async () => {
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+
+    const currentTimeline = await timeline.boundingBox();
+
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    expect(currentTimeline?.y).toBe(initialTimeline?.y);
+  };
+
+  await expectScreenFits();
+
+  await page.clock.install();
+
+  await page.getByRole("button", { name: "スタート" }).click();
+
+  await expectScreenFits();
+
+  await page.clock.fastForward(20_000);
+
+  await expect(
+    page.getByRole("complementary", { name: "次の注湯" }),
+  ).toBeVisible();
+
+  await expectScreenFits();
+
+  await page.clock.fastForward(81_000);
+
+  await expect(
+    page.getByRole("button", { name: "完成", exact: true }),
+  ).toBeVisible();
+
+  await expectScreenFits();
+});
+
 test("抽出の進行と画面の再表示を確認する", async ({ page }, testInfo) => {
   await prepareBrewTimeline(100);
 
@@ -287,7 +502,7 @@ test("抽出の進行と画面の再表示を確認する", async ({ page }, tes
 
   await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
 
-  await page.getByRole("button", { name: "1件の注文を抽出する" }).click();
+  await page.getByRole("button", { name: "抽出する", exact: true }).click();
 
   await expect(page.getByRole("button", { name: "スタート" })).toBeVisible();
 
@@ -425,7 +640,7 @@ test("落ち切り目安の時刻まで最後の注湯を表示する", async ({
 
   await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
 
-  await page.getByRole("button", { name: "1件の注文を抽出する" }).click();
+  await page.getByRole("button", { name: "抽出する", exact: true }).click();
 
   await page.clock.install();
 
@@ -475,7 +690,7 @@ test("目安が最後の注湯以前のレシピは抽出前に編集を促す",
 
   await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
 
-  await page.getByRole("button", { name: "1件の注文を抽出する" }).click();
+  await page.getByRole("button", { name: "抽出する", exact: true }).click();
 
   await expect(
     page.getByRole("alert").filter({ hasText: "レシピの落ち切りの目安" }),

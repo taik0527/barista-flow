@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { primaryButtonClassName } from "@/app/_components/button-styles";
@@ -149,6 +150,12 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-6 pb-12 pt-7 max-[767px]:px-5 max-[767px]:pt-5">
+      <Link
+        href="/barista/orders"
+        className="mb-5 inline-flex min-h-11 items-center font-semibold text-[#806b5a] no-underline hover:text-[#382319] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[#c99b70]"
+      >
+        ← 注文へ
+      </Link>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="break-words font-[family-name:var(--font-display)] text-xl text-[#382319] sm:text-2xl">
@@ -172,7 +179,7 @@ export function BrewScreen({ brew }: { brew: ActiveBrew }) {
 
       <section
         aria-label="抽出の進行"
-        className="flex min-h-[480px] flex-col items-center justify-center py-10 max-[767px]:min-h-[360px] max-[767px]:items-start max-[767px]:py-8"
+        className="flex min-h-[480px] flex-col items-center justify-center py-10 max-[767px]:min-h-[360px] max-[767px]:items-start max-[767px]:py-8 min-[768px]:min-h-[clamp(280px,calc(100dvh-360px),480px)]"
       >
         <div
           className={`grid w-full max-w-5xl gap-7 ${preview ? "min-[768px]:grid-cols-[minmax(0,1fr)_minmax(15rem,0.65fr)] min-[768px]:items-center min-[768px]:gap-12" : "sm:text-center"}`}
