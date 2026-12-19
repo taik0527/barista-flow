@@ -148,7 +148,7 @@ export function BrewSettings({
 
   return (
     <aside
-      className="sticky top-4 min-w-0 max-h-[calc(100dvh-32px)] overflow-y-auto border-l border-[#dfd2c5] pl-10 max-[767px]:static max-[767px]:max-h-none max-[767px]:overflow-visible max-[767px]:border-l-0 max-[767px]:pl-0"
+      className="sticky top-20 min-w-0 max-h-[calc(100dvh-96px)] overflow-y-auto border-l border-[#dfd2c5] pl-10 max-[767px]:static max-[767px]:max-h-none max-[767px]:overflow-visible max-[767px]:border-l-0 max-[767px]:pl-0"
       aria-labelledby="brew-settings-title"
     >
       <div className="flex min-h-16 items-center border-b border-[#bba99a] pb-4">

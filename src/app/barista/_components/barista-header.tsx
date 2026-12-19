@@ -79,7 +79,7 @@ export function BaristaHeader() {
   }, [open]);
 
   return (
-    <header className="relative z-20 border-b border-[#e8ded2] bg-[#fdfbf7]">
+    <header className="sticky top-0 z-20 border-b border-[#e8ded2] bg-[#fdfbf7]">
       <div className="mx-auto flex min-h-16 w-full max-w-[1440px] items-center justify-between px-8 max-[767px]:px-3">
         <Link
           href="/barista/orders"
