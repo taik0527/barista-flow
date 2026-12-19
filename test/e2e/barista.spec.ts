@@ -26,8 +26,10 @@ async function login(page: Page) {
 
   await expect(page).toHaveURL(/\/barista\/orders$/);
 
+  await expect(page).toHaveTitle("注文一覧 | Barista Flow");
+
   await expect(
-    page.getByRole("heading", { name: "注文", exact: true }),
+    page.getByRole("heading", { name: "注文一覧", exact: true }),
   ).toBeVisible();
 }
 
@@ -35,33 +37,13 @@ async function login(page: Page) {
  * メニューから指定したバリスタ画面に移動する。
  */
 async function navigate(page: Page, label: string) {
-  if (label === "注文一覧") {
-    await page.getByRole("link", { name: "← 注文へ" }).click();
+  await page.getByRole("button", { name: "メニューを開く" }).click();
 
-    return;
-  }
-
-  const navigation = page.getByRole("navigation", { name: "管理メニュー" });
-
-  const inManagement = await navigation.isVisible();
-
-  if (!inManagement) {
-    await page.getByRole("link", { name: "管理", exact: true }).click();
-
-    await expect(page).toHaveURL(/\/barista\/beans$/);
-  }
-
-  await expect(navigation).toBeVisible();
-
-  const menu = navigation.getByRole("button", { name: "メニューを開く" });
-
-  const mobile = await menu.isVisible();
-
-  if (mobile) {
-    await menu.click();
-  }
+  const navigation = page.getByRole("navigation", { name: "メインメニュー" });
 
   await navigation.getByRole("link", { name: label, exact: true }).click();
+
+  await expect(navigation).not.toBeVisible();
 }
 
 /**
@@ -91,10 +73,10 @@ test.beforeEach(async () => {
   await prepareDatabase();
 });
 
-test("管理メニューから豆・レシピ・器具へ移動できる", async ({ page }) => {
+test("共通メニューから豆・レシピ・器具へ移動できる", async ({ page }) => {
   await login(page);
 
-  await page.getByRole("link", { name: "管理", exact: true }).click();
+  await navigate(page, "豆");
 
   await expect(page.getByRole("heading", { name: "豆の管理" })).toBeVisible();
 
@@ -115,8 +97,32 @@ test("管理メニューから豆・レシピ・器具へ移動できる", async
   await navigate(page, "注文一覧");
 
   await expect(
-    page.getByRole("heading", { name: "注文", exact: true }),
+    page.getByRole("heading", { name: "注文一覧", exact: true }),
   ).toBeVisible();
+});
+
+test("共通メニューをEscapeキーと外側の操作で閉じられる", async ({ page }) => {
+  await login(page);
+
+  const openMenu = page.getByRole("button", { name: "メニューを開く" });
+
+  await openMenu.click();
+
+  const closeMenu = page.getByRole("button", { name: "メニューを閉じる" });
+
+  await expect(closeMenu).toHaveAttribute("aria-expanded", "true");
+
+  await page.keyboard.press("Escape");
+
+  await expect(openMenu).toBeFocused();
+
+  await expect(openMenu).toHaveAttribute("aria-expanded", "false");
+
+  await openMenu.click();
+
+  await page.getByRole("heading", { name: "注文一覧", exact: true }).click();
+
+  await expect(openMenu).toHaveAttribute("aria-expanded", "false");
 });
 
 test("豆をキーボードで選べて、注文と器具のモーダルを閉じられる", async ({
@@ -208,6 +214,10 @@ test("注文数に応じて抽出杯数と分量が決まる", async ({ page }) 
 
   await expect(page).toHaveURL(/\/barista\/brews\/\d+\/active$/);
 
+  await expect(
+    page.getByRole("button", { name: "メニューを開く" }),
+  ).toHaveCount(0);
+
   await expect(page.getByText(/448\s*g\s*まで注ぐ/)).toBeVisible();
 });
 
@@ -253,6 +263,10 @@ test("注文から抽出を完成し、おすすめと履歴を確認する", as
   await page.getByRole("button", { name: "完成", exact: true }).click();
 
   await expect(page.getByRole("heading", { name: "抽出完了" })).toBeVisible();
+
+  await expect(
+    page.getByRole("button", { name: "メニューを開く" }),
+  ).toHaveCount(0);
 
   await page.getByLabel("メモ").fill("甘みがあっておいしい");
 
@@ -350,7 +364,7 @@ test("抽出中に注文一覧へ移動し、同じ抽出へ戻れる", async ({
 
   const activeUrl = page.url();
 
-  await page.getByRole("link", { name: "← 注文へ" }).click();
+  await page.getByRole("link", { name: "← 注文一覧へ" }).click();
 
   await expect(page).toHaveURL(/\/barista\/orders$/);
 

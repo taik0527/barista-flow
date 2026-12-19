@@ -1,12 +1,7 @@
-import { Suspense } from "react";
-
-import {
-  ManagementNavigation,
-  ManagementNavigationFallback,
-} from "./_components/management-navigation";
+import { BaristaHeader } from "@/app/barista/_components/barista-header";
 
 /**
- * 管理画面の共通ナビゲーションを表示する。
+ * 管理画面に共通ヘッダーを表示する。
  */
 export default function ManagementLayout({
   children,
@@ -14,11 +9,9 @@ export default function ManagementLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh max-[820px]:block">
-      <Suspense fallback={<ManagementNavigationFallback />}>
-        <ManagementNavigation />
-      </Suspense>
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
+    <>
+      <BaristaHeader />
+      {children}
+    </>
   );
 }
