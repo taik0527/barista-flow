@@ -191,36 +191,6 @@ export function BrewSettings({
           <input key={order.id} type="hidden" name="orders" value={order.id} />
         ))}
         <label>
-          <span className="flex justify-between gap-2 [&_span]:text-[12px] [&_span]:text-[#765039]">
-            レシピ
-            {checking ? (
-              <span aria-hidden="true">確認中…</span>
-            ) : applicableRecommendation ? (
-              <span>おすすめ</span>
-            ) : null}
-          </span>
-          <select
-            name="recipe"
-            value={recipeId}
-            required
-            onChange={(event) => {
-              setRecipeSelection({
-                key: recommendationKey,
-                value: event.target.value,
-              });
-
-              setRecipeRevision((value) => value + 1);
-            }}
-          >
-            <option value="">選択してください</option>
-            {options.recipes.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
           グラインダー
           <select
             name="grinder"
@@ -254,6 +224,36 @@ export function BrewSettings({
           >
             <option value="">選択してください</option>
             {options.drippers.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="flex justify-between gap-2 [&_span]:text-[12px] [&_span]:text-[#765039]">
+            レシピ
+            {checking ? (
+              <span aria-hidden="true">確認中…</span>
+            ) : applicableRecommendation ? (
+              <span>おすすめ</span>
+            ) : null}
+          </span>
+          <select
+            name="recipe"
+            value={recipeId}
+            required
+            onChange={(event) => {
+              setRecipeSelection({
+                key: recommendationKey,
+                value: event.target.value,
+              });
+
+              setRecipeRevision((value) => value + 1);
+            }}
+          >
+            <option value="">選択してください</option>
+            {options.recipes.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.name}
               </option>
