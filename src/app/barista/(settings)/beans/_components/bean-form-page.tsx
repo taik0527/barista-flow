@@ -5,7 +5,13 @@ import { BeanForm, type BeanFormBean } from "./bean-form";
 /**
  * 豆の登録・編集フォームを表示する。
  */
-export function BeanFormPage({ bean }: { bean?: BeanFormBean }) {
+export function BeanFormPage({
+  bean,
+  today,
+}: {
+  bean?: BeanFormBean;
+  today: string;
+}) {
   return (
     <main className="px-6 pt-8 pb-[60px] max-[520px]:px-4 max-[520px]:pt-[22px] max-[520px]:pb-9">
       <div className="mx-auto grid w-full max-w-[760px] gap-4">
@@ -16,7 +22,7 @@ export function BeanFormPage({ bean }: { bean?: BeanFormBean }) {
           <h1 className="mt-3 mb-[7px] font-semibold text-[clamp(25px,2.4vw,35px)] leading-[1.5] tracking-[0.04em]">
             {bean ? "豆を編集" : "豆を登録"}
           </h1>
-          <BeanForm key={bean?.id ?? "new"} bean={bean} />
+          <BeanForm key={bean?.id ?? "new"} bean={bean} today={today} />
         </section>
       </div>
     </main>

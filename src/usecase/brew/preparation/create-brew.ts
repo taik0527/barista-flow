@@ -47,7 +47,7 @@ export async function createBrew(prisma: PrismaClient, input: CreateBrewInput) {
         id: true,
         beanId: true,
         status: true,
-        bean: { select: { name: true } },
+        bean: { select: { name: true, roastDate: true } },
       },
     });
 
@@ -127,6 +127,7 @@ export async function createBrew(prisma: PrismaClient, input: CreateBrewInput) {
       select: { id: true },
       data: {
         ...bean,
+        roastDate: orders[0].bean.roastDate,
         ...quantity,
         recipeId: recipe.id,
         recipeName: recipe.name,

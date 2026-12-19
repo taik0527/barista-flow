@@ -9,6 +9,7 @@ export async function getBrewHistoryDetail(prisma: PrismaClient, id: bigint) {
     select: {
       completedAt: true,
       startedAt: true,
+      roastDate: true,
       beanName: true,
       recipeName: true,
       grinderName: true,

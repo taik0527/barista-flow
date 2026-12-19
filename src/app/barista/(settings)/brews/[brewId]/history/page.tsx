@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { formatRoastDate } from "@/app/barista/_components/format-roast-date";
+import { calculateRoastDays } from "@/domain/bean/roast-date";
 
 import { idSchema } from "@/schema/id";
 
@@ -84,6 +86,8 @@ export default async function BrewHistoryDetailPage({
         varietyOptions.find((option) => option.value === code)?.label ?? code,
     )
     .join("、");
+
+  const roastDays = calculateRoastDays(brew.roastDate, brew.startedAt);
 
   return (
     <main className="mx-auto w-full max-w-[760px] px-6 pt-8 pb-[60px] max-[520px]:px-4 max-[520px]:pt-[22px]">
@@ -199,6 +203,15 @@ export default async function BrewHistoryDetailPage({
               <dt>焙煎度</dt>
               <dd>{roast}</dd>
             </div>
+            {brew.roastDate && (
+              <div>
+                <dt>焙煎日</dt>
+                <dd>
+                  {formatRoastDate(brew.roastDate)}
+                  {roastDays !== null && `（焙煎から${roastDays}日）`}
+                </dd>
+              </div>
+            )}
             <div>
               <dt>精製方法</dt>
               <dd>{processing || "—"}</dd>

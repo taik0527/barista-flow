@@ -27,6 +27,7 @@ model Bean {
   name                 String
   shopName             String           @map("shop_name")
   roastLevel           RoastLevel       @map("roast_level")
+  roastDate            DateTime?        @map("roast_date") @db.Date
   description          String           @default("")
   imagePath            String?          @map("image_path")
   isSoldOut            Boolean          @default(false) @map("is_sold_out")
@@ -154,6 +155,7 @@ model Brew {
   grinderId             BigInt      @map("grinder_id")
   dripperId             BigInt      @map("dripper_id")
   beanName              String      @map("bean_name")
+  roastDate             DateTime?   @map("roast_date") @db.Date
   recipeName            String      @map("recipe_name")
   grinderName           String      @map("grinder_name")
   dripperName           String      @map("dripper_name")

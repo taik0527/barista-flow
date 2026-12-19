@@ -44,6 +44,7 @@ it("抽出当時の名前と手順、現在の豆の情報や注文番号を取�
       grinderId: grinder.id,
       dripperId: dripper.id,
       beanName: "当時の豆名",
+      roastDate: new Date("2024-12-27T00:00:00Z"),
       recipeName: "レシピ",
       grinderName: "ミル",
       dripperName: "ドリッパー",
@@ -77,6 +78,7 @@ it("抽出当時の名前と手順、現在の豆の情報や注文番号を取�
 
   expect(history).toMatchObject({
     beanName: "当時の豆名",
+    roastDate: new Date("2024-12-27T00:00:00Z"),
     servings: 1,
     coffeeGrams: 14,
     totalWaterGrams: 224,

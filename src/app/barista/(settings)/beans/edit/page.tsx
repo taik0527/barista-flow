@@ -8,6 +8,7 @@ import { io } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 
 import { requireBarista } from "@/lib/auth/require-barista";
+import { getTokyoDate } from "@/domain/bean/roast-date";
 import { BeanFormPage } from "../_components/bean-form-page";
 import { getBean } from "@/usecase/bean/get-bean";
 
@@ -43,5 +44,16 @@ export default async function EditBeanPage({
     notFound();
   }
 
-  return <BeanFormPage bean={{ ...bean, id: bean.id.toString() }} />;
+  const today = getTokyoDate(new Date());
+
+  return (
+    <BeanFormPage
+      today={today}
+      bean={{
+        ...bean,
+        id: bean.id.toString(),
+        roastDate: bean.roastDate?.toISOString().slice(0, 10) ?? "",
+      }}
+    />
+  );
 }

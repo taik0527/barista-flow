@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { beanSchema } from "@/domain/bean/bean";
+import { isRoastDateValid } from "@/domain/bean/roast-date";
 import { requireBarista } from "@/lib/auth/require-barista";
 import { saveBean as saveBeanUsecase } from "@/usecase/bean/save-bean";
 import { removeBeanImage, uploadBeanImage } from "./bean-images";
@@ -37,6 +38,7 @@ export async function saveBean(form: FormData): Promise<SaveBeanResult> {
     name: form.get("name"),
     shopName: form.get("shopName"),
     roastLevel: form.get("roastLevel"),
+    roastDate: form.get("roastDate"),
     description: form.get("description"),
     originCode: form.get("origin"),
     varietyCodes: form.getAll("varieties"),
@@ -73,6 +75,18 @@ export async function saveBean(form: FormData): Promise<SaveBeanResult> {
     return {
       status: "error",
       message: "豆の名前・店舗名・焙煎度などを確認してください。",
+    };
+  }
+
+  const validRoastDate = isRoastDateValid(
+    beanParsed.data.roastDate,
+    new Date(),
+  );
+
+  if (!validRoastDate) {
+    return {
+      status: "error",
+      message: "焙煎日は今日以前の日付を選んでください。",
     };
   }
 

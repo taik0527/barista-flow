@@ -11,6 +11,7 @@ export async function getBeans(prisma: PrismaClient) {
       name: true,
       shopName: true,
       roastLevel: true,
+      roastDate: true,
       description: true,
       imagePath: true,
       isSoldOut: true,
