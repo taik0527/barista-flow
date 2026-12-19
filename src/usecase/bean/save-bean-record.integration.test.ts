@@ -14,6 +14,7 @@ describe("豆の管理", () => {
       name: "画像テスト豆",
       shopName: "テスト店",
       roastLevel: "MEDIUM" as const,
+      roastDate: null,
       description: "",
       farmName: null,
       originCode: null,
@@ -55,6 +56,7 @@ describe("豆の管理", () => {
         name: "テスト用ブレンド",
         shopName: "テスト店",
         roastLevel: "MEDIUM_LIGHT",
+        roastDate: new Date("2024-02-29T00:00:00Z"),
         description: "甘さ",
         farmName: "農園名を自由入力",
         originCode: "ETHIOPIA",
@@ -71,6 +73,7 @@ describe("豆の管理", () => {
         originCode: true,
         processingMethodCode: true,
         varietyCodes: true,
+        roastDate: true,
       },
     });
 
@@ -79,6 +82,7 @@ describe("豆の管理", () => {
       originCode: "ETHIOPIA",
       processingMethodCode: "WASHED",
       varietyCodes: ["BOURBON", "TYPICA"],
+      roastDate: new Date("2024-02-29T00:00:00Z"),
     });
 
     await saveBeanRecord(
@@ -88,6 +92,7 @@ describe("豆の管理", () => {
         name: "修正後の豆",
         shopName: "変更後の店",
         roastLevel: "DARK",
+        roastDate: null,
         description: "",
         farmName: null,
         originCode: null,
@@ -105,6 +110,7 @@ describe("豆の管理", () => {
         originCode: true,
         processingMethodCode: true,
         varietyCodes: true,
+        roastDate: true,
       },
     });
 
@@ -114,6 +120,7 @@ describe("豆の管理", () => {
       originCode: null,
       processingMethodCode: null,
       varietyCodes: [],
+      roastDate: null,
     });
   });
 
@@ -122,6 +129,7 @@ describe("豆の管理", () => {
       name: "売り切れテスト",
       shopName: "テスト店",
       roastLevel: "MEDIUM" as const,
+      roastDate: null,
       description: "",
       farmName: null,
       originCode: null,

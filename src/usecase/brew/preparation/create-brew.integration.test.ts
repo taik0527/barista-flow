@@ -109,6 +109,35 @@ afterAll(async () => {
 });
 
 describe("抽出の開始", () => {
+  it.each([
+    { roastDate: new Date("2024-02-29T00:00:00Z"), label: "焙煎日あり" },
+    { roastDate: null, label: "焙煎日なし" },
+  ])(
+    "$labelの豆を抽出すると、その時点の焙煎日を履歴に残す",
+    async ({ roastDate }) => {
+      await prisma.bean.update({
+        where: { id: beanId },
+        data: { roastDate },
+        select: { id: true },
+      });
+
+      const brewId = await createBrew(prisma, input);
+
+      await prisma.bean.update({
+        where: { id: beanId },
+        data: { roastDate: new Date("2024-03-15T00:00:00Z") },
+        select: { id: true },
+      });
+
+      const brew = await prisma.brew.findUniqueOrThrow({
+        where: { id: brewId },
+        select: { roastDate: true },
+      });
+
+      expect(brew.roastDate).toEqual(roastDate);
+    },
+  );
+
   it("落ち切り目安が不正なら注文を確保せずに編集を促す", async () => {
     await prisma.recipe.update({
       where: { id: recipeId },

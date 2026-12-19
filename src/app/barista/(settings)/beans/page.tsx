@@ -15,6 +15,7 @@ import {
 } from "@/domain/bean/choices";
 import { requireBarista } from "@/lib/auth/require-barista";
 import { BeanImage } from "@/app/barista/_components/bean-image";
+import { formatRoastDate } from "@/app/barista/_components/format-roast-date";
 import { secondaryButtonClassName } from "@/app/_components/button-styles";
 import { getBeans } from "@/usecase/bean/get-beans";
 
@@ -103,6 +104,11 @@ export default async function BeansPage() {
                               ?.label ?? code,
                         )
                         .join("、")}
+                    </p>
+                  )}
+                  {bean.roastDate && (
+                    <p className="mt-2 text-[12px] text-[#806b5a]">
+                      焙煎日：{formatRoastDate(bean.roastDate)}
                     </p>
                   )}
                   <div className="mt-auto flex justify-end pt-4">

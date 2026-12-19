@@ -22,6 +22,7 @@ export type BeanFormBean = {
   name: string;
   shopName: string;
   roastLevel: (typeof roastLevels)[number]["value"];
+  roastDate: string;
   description: string;
   imagePath: string | null;
   isSoldOut: boolean;
@@ -34,7 +35,13 @@ export type BeanFormBean = {
 /**
  * 豆の登録・編集フォームを表示する。
  */
-export function BeanForm({ bean }: { bean?: BeanFormBean }) {
+export function BeanForm({
+  bean,
+  today,
+}: {
+  bean?: BeanFormBean;
+  today: string;
+}) {
   const [error, setError] = useState<string | null>(null);
 
   const [pending, setPending] = useState(false);
@@ -191,6 +198,15 @@ export function BeanForm({ bean }: { bean?: BeanFormBean }) {
             </option>
           ))}
         </select>
+      </label>
+      <label>
+        焙煎日
+        <input
+          type="date"
+          name="roastDate"
+          defaultValue={bean?.roastDate ?? ""}
+          max={today}
+        />
       </label>
       <label>
         精製方法

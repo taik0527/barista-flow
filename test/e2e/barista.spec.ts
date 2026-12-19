@@ -290,9 +290,13 @@ test("注文から抽出を完成し、おすすめと履歴を確認する", as
 
   await expect(page.getByRole("heading", { name: "抽出履歴" })).toBeVisible();
 
+  await expect(page.getByText(/焙煎から\d+日/)).toHaveCount(0);
+
   await page.getByRole("link", { name: /テストブレンド/ }).click();
 
   await expect(page.getByText("甘みがあっておいしい")).toBeVisible();
+
+  await expect(page.getByText("焙煎日", { exact: true })).toHaveCount(0);
 
   await navigate(page, "注文一覧");
 
@@ -447,6 +451,66 @@ test("豆の編集画面を開く", async ({ page }) => {
   await expect(page.locator('input[name="name"]')).toHaveValue(
     "テストブレンド",
   );
+});
+
+test("焙煎日を登録し、袋を変更しても抽出履歴に当時の日付と経過日数が残る", async ({
+  page,
+}) => {
+  await login(page);
+
+  await page.goto("/barista/beans");
+
+  await page.getByRole("link", { name: "テストブレンドを編集" }).click();
+
+  const roastDate = page.getByLabel("焙煎日");
+
+  await expect(roastDate).toHaveValue("");
+
+  await roastDate.fill("2024-02-29");
+
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/barista\/beans$/);
+
+  await expect(page.getByText("焙煎日：2024/02/29")).toBeVisible();
+
+  await page.goto("/barista/orders");
+
+  await addOrder(page);
+
+  await page.getByRole("checkbox", { name: /テストブレンド/ }).check();
+
+  await page.getByRole("button", { name: "抽出する", exact: true }).click();
+
+  await page.getByRole("button", { name: "スタート" }).click();
+
+  await page.getByRole("button", { name: "完成", exact: true }).click();
+
+  await page.getByRole("button", { name: "保存して注文一覧に戻る" }).click();
+
+  await page.goto("/barista/beans");
+
+  await page.getByRole("link", { name: "テストブレンドを編集" }).click();
+
+  await expect(roastDate).toHaveValue("2024-02-29");
+
+  await roastDate.fill("");
+
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+
+  await expect(page.getByText("焙煎日：2024/02/29")).toHaveCount(0);
+
+  await page.goto("/barista/brews");
+
+  const age = page.getByText(/焙煎から\d+日/);
+
+  const ageText = await age.textContent();
+
+  expect(ageText).toMatch(/焙煎から\d+日/);
+
+  await page.getByRole("link", { name: /テストブレンド/ }).click();
+
+  await expect(page.getByText(/2024\/02\/29（焙煎から\d+日）/)).toBeVisible();
 });
 
 test("PCの抽出画面が各段階で一画面に収まる", async ({ page }, testInfo) => {

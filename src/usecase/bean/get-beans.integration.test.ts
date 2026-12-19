@@ -10,6 +10,7 @@ it("売り切れの豆も含めて管理情報を名前順に取得する", asyn
       name: "管理取得A",
       shopName: "店A",
       roastLevel: "LIGHT",
+      roastDate: new Date("2024-02-29T00:00:00Z"),
       originCode: "BRAZIL",
     },
     select: { id: true },
@@ -36,11 +37,16 @@ it("売り切れの豆も含めて管理情報を名前順に取得する", asyn
 
     expect(selected[0]).toMatchObject({
       shopName: "店A",
+      roastDate: new Date("2024-02-29T00:00:00Z"),
       originCode: "BRAZIL",
       isSoldOut: false,
     });
 
-    expect(selected[1]).toMatchObject({ shopName: "店B", isSoldOut: true });
+    expect(selected[1]).toMatchObject({
+      shopName: "店B",
+      isSoldOut: true,
+      roastDate: null,
+    });
   } finally {
     await prisma.bean.deleteMany({
       where: { id: { in: [first.id, second.id] } },

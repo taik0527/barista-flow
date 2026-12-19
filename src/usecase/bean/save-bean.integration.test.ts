@@ -13,6 +13,7 @@ const bean = beanSchema.parse({
   name: "新しい豆名",
   shopName: "コーヒー店",
   roastLevel: "MEDIUM",
+  roastDate: "",
   description: "",
   originCode: "",
   varietyCodes: [],

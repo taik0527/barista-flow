@@ -14,6 +14,11 @@ export const beanSchema = z.object({
   name: z.string().trim().min(1).max(120),
   shopName: z.string().trim().min(1).max(120),
   roastLevel: z.enum(roastLevels.map((option) => option.value)),
+  roastDate: z
+    .union([z.iso.date(), z.literal("")])
+    .transform((value) =>
+      value === "" ? null : new Date(`${value}T00:00:00Z`),
+    ),
   description: z.string().trim().max(2000),
   originCode: z
     .union([z.enum(originOptions.map((option) => option.value)), z.literal("")])

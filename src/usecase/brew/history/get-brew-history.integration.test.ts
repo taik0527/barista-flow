@@ -55,7 +55,12 @@ it("完成した抽出だけを完成日時とIDの新しい順に取得する",
   });
 
   const newer = await prisma.brew.create({
-    data: { ...fields, completedAt: new Date("2025-01-02T00:00:00Z") },
+    data: {
+      ...fields,
+      roastDate: new Date("2024-12-27T00:00:00Z"),
+      startedAt: new Date("2025-01-02T00:00:00Z"),
+      completedAt: new Date("2025-01-02T00:00:00Z"),
+    },
     select: { id: true },
   });
 
@@ -73,6 +78,13 @@ it("完成した抽出だけを完成日時とIDの新しい順に取得する",
     newer.id,
     older.id,
   ]);
+
+  expect(history[1]).toMatchObject({
+    roastDate: new Date("2024-12-27T00:00:00Z"),
+    startedAt: new Date("2025-01-02T00:00:00Z"),
+  });
+
+  expect(history[2].roastDate).toBeNull();
 });
 
 afterAll(async () => {

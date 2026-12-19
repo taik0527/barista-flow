@@ -6,6 +6,7 @@ const input = {
   name: " ブレンド ",
   shopName: " 喫茶店 ",
   roastLevel: "MEDIUM_LIGHT",
+  roastDate: "",
   description: " やさしい甘さ ",
   originCode: "",
   varietyCodes: ["BOURBON", "TYPICA"],
@@ -20,6 +21,8 @@ it("原産国・農園・精製方法なしで複数の品種を扱える", () =
 
   expect(result.shopName).toBe("喫茶店");
 
+  expect(result.roastDate).toBeNull();
+
   expect(result.originCode).toBeNull();
 
   expect(result.farmName).toBeNull();
@@ -27,6 +30,19 @@ it("原産国・農園・精製方法なしで複数の品種を扱える", () =
   expect(result.processingMethodCode).toBeNull();
 
   expect(result.varietyCodes).toEqual(["BOURBON", "TYPICA"]);
+});
+
+it("焙煎日は日付として扱い、存在しない日付は受け付けない", () => {
+  const bean = beanSchema.parse({ ...input, roastDate: "2024-02-29" });
+
+  expect(bean.roastDate).toEqual(new Date("2024-02-29T00:00:00Z"));
+
+  const invalidParsed = beanSchema.safeParse({
+    ...input,
+    roastDate: "2025-02-29",
+  });
+
+  expect(invalidParsed.success).toBe(false);
 });
 
 it("店舗名は空欄や空白のみ、長すぎる名前を受け付けない", () => {
