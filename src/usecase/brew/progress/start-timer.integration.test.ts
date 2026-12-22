@@ -88,6 +88,12 @@ it("手動開始まで待機し、開始時刻を維持して完成する", asyn
     "抽出タイマーを開始してください。",
   );
 
+  await prisma.order.update({
+    where: { id: order.id },
+    data: { status: "PREPARING" },
+    select: { id: true },
+  });
+
   const [first, second] = await Promise.all([
     startTimer(prisma, id),
     startTimer(prisma, id),
@@ -96,6 +102,13 @@ it("手動開始まで待機し、開始時刻を維持して完成する", asyn
   expect(first.startedAt).toBeInstanceOf(Date);
 
   expect(first.startedAt).toEqual(second.startedAt);
+
+  const startedOrder = await prisma.order.findUniqueOrThrow({
+    where: { id: order.id },
+    select: { status: true },
+  });
+
+  expect(startedOrder.status).toBe("BREWING");
 
   expect((await getActiveBrew(prisma, id))?.startedAt).toEqual(first.startedAt);
 
