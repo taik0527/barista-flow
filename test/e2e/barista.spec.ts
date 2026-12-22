@@ -73,6 +73,58 @@ test.beforeEach(async () => {
   await prepareDatabase();
 });
 
+test("当日の抽出予定を追加・変更・中止する", async ({ page }) => {
+  await login(page);
+
+  await navigate(page, "抽出予定");
+
+  await page.getByRole("link", { name: "追加" }).click();
+
+  const options = page.getByLabel("時刻").locator("option");
+
+  await expect(options).toHaveCount(20);
+
+  await expect(options.nth(1)).toHaveAttribute("value", "10:00");
+
+  await expect(options.last()).toHaveAttribute("value", "19:00");
+
+  await page.getByLabel("時刻").selectOption("15:00");
+
+  await page.getByRole("button", { name: "設定する" }).click();
+
+  await expect(page).toHaveURL(/\/barista\/sessions$/);
+
+  await expect(
+    page.getByRole("listitem").getByText("15:00", { exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "予定を変更" }).click();
+
+  const edit = page.getByRole("dialog", { name: "予定を変更" });
+
+  await edit.getByLabel("時刻").selectOption("16:00");
+
+  await edit.getByRole("button", { name: "変更", exact: true }).click();
+
+  await expect(edit).not.toBeVisible();
+
+  await expect(
+    page.getByRole("listitem").getByText("16:00", { exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "予定を中止" }).click();
+
+  const cancel = page.getByRole("dialog", { name: "予定を中止" });
+
+  await expect(cancel.getByText(/受付済みの注文0件/)).toBeVisible();
+
+  await cancel.getByRole("button", { name: "中止する" }).click();
+
+  await expect(cancel).not.toBeVisible();
+
+  await expect(page.getByText("中止", { exact: true })).toBeVisible();
+});
+
 test("注文から抽出を完成し、おすすめと履歴を確認する", async ({ page }) => {
   await login(page);
 

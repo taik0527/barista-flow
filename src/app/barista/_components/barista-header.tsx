@@ -26,6 +26,7 @@ const navigationGroups = [
       { href: "/barista/beans", label: "豆" },
       { href: "/barista/recipes", label: "レシピ" },
       { href: "/barista/equipment", label: "器具" },
+      { href: "/barista/sessions", label: "抽出予定" },
     ],
   },
 ];
