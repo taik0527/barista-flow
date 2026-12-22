@@ -10,9 +10,14 @@ export async function getPendingOrders(prisma: PrismaClient) {
     select: {
       id: true,
       beanId: true,
+      brewSessionId: true,
+      type: true,
+      temperature: true,
       orderNumber: true,
       createdAt: true,
       bean: { select: { name: true } },
+      brewSession: { select: { scheduledAt: true } },
+      customer: { select: { nickname: true } },
     },
   });
 }

@@ -110,6 +110,24 @@ afterAll(async () => {
 });
 
 describe("注文受付とキャンセル", () => {
+  it("バリスタは当日の回に注文を追加できる", async () => {
+    const session = await prisma.brewSession.create({
+      data: { scheduledAt: new Date() },
+      select: { id: true },
+    });
+
+    const order = await createPendingOrder(prisma, beanId, session.id);
+
+    expect(order).not.toBeNull();
+
+    const saved = await prisma.order.findUniqueOrThrow({
+      where: { orderNumber: order!.orderNumber },
+      select: { brewSessionId: true },
+    });
+
+    expect(saved.brewSessionId).toBe(session.id);
+  });
+
   it("注文ごとに番号と受付日時を保存し、キャンセル後も番号を再利用しない", async () => {
     const first = await createPendingOrder(prisma, beanId);
 
@@ -205,7 +223,7 @@ describe("注文受付とキャンセル", () => {
 
     await expect(
       createBrew(prisma, { ...conditions, orderIds: [first.id, other.id] }),
-    ).rejects.toThrow("同じ豆の受付済み注文を選択してください。");
+    ).rejects.toThrow("同じ回・同じ豆の受付済み注文を選択してください。");
 
     const unchanged = await prisma.order.findUniqueOrThrow({
       where: { id: first.id },
@@ -238,8 +256,8 @@ describe("注文受付とキャンセル", () => {
 
     expect(brew.orders).toEqual(
       expect.arrayContaining([
-        { orderId: first.id, order: { status: "BREWING" } },
-        { orderId: second.id, order: { status: "BREWING" } },
+        { orderId: first.id, order: { status: "PREPARING" } },
+        { orderId: second.id, order: { status: "PREPARING" } },
       ]),
     );
 
@@ -290,7 +308,7 @@ describe("注文受付とキャンセル", () => {
           cancelResult.status === "fulfilled" && cancelResult.value.count,
         ).toBe(0);
 
-        expect(saved.status).toBe("BREWING");
+        expect(saved.status).toBe("PREPARING");
 
         expect(saved.cancelledAt).toBeNull();
 

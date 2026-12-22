@@ -14,7 +14,7 @@ import {
   varietyOptions,
 } from "@/domain/bean/choices";
 import { requireBarista } from "@/lib/auth/require-barista";
-import { BeanImage } from "@/app/barista/_components/bean-image";
+import { BeanImage } from "@/app/_components/bean-image";
 import { formatRoastDate } from "@/app/barista/_components/format-roast-date";
 import { secondaryButtonClassName } from "@/app/_components/button-styles";
 import { getBeans } from "@/usecase/bean/get-beans";

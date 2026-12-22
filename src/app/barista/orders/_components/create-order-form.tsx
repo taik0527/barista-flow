@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { useCloseModal } from "@/app/_components/modal-button";
-import { BeanImage } from "@/app/barista/_components/bean-image";
+import { BeanImage } from "@/app/_components/bean-image";
 import { primaryButtonBaseClassName } from "@/app/_components/button-styles";
 import { originOptions, roastLevels } from "@/domain/bean/choices";
 import { createOrder } from "../_actions/create-order";
@@ -12,7 +12,13 @@ import type { AvailableBean } from "./order-types";
 /**
  * 豆を選択して注文を受け付けるフォームを表示する。
  */
-export function CreateOrderForm({ beans }: { beans: AvailableBean[] }) {
+export function CreateOrderForm({
+  beans,
+  sessions,
+}: {
+  beans: AvailableBean[];
+  sessions: { id: string; time: string }[];
+}) {
   const [error, setError] = useState<string | null>(null);
 
   const [pending, setPending] = useState(false);
@@ -104,6 +110,23 @@ export function CreateOrderForm({ beans }: { beans: AvailableBean[] }) {
             ))}
           </div>
         </fieldset>
+      )}
+      {sessions.length > 0 && (
+        <label className="grid gap-2 text-sm font-medium">
+          抽出予定
+          <select
+            name="sessionId"
+            defaultValue=""
+            className="min-h-11 rounded-lg border border-[#d8c7b6] bg-white p-3 text-base"
+          >
+            <option value="">回を指定しない</option>
+            {sessions.map((session) => (
+              <option key={session.id} value={session.id}>
+                {session.time}の回
+              </option>
+            ))}
+          </select>
+        </label>
       )}
       {error && <p role="alert">{error}</p>}
       <button

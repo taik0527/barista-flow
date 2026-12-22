@@ -9,6 +9,37 @@ afterAll(async () => {
 });
 
 describe("豆の管理", () => {
+  it("新しい豆をドリップメニューに紐づける", async () => {
+    const menu = await prisma.menu.create({
+      data: { type: "DRIP" },
+      select: { id: true },
+    });
+
+    const bean = await saveBeanRecord(
+      prisma,
+      null,
+      {
+        name: "新しい豆",
+        shopName: "テスト店",
+        roastLevel: "MEDIUM",
+        roastDate: null,
+        description: "",
+        farmName: null,
+        originCode: null,
+        processingMethodCode: null,
+        varietyCodes: [],
+      },
+      false,
+    );
+
+    const relation = await prisma.menuBean.findUnique({
+      where: { menuId_beanId: { menuId: menu.id, beanId: bean.id } },
+      select: { beanId: true },
+    });
+
+    expect(relation).toEqual({ beanId: bean.id });
+  });
+
   it("画像の差し替えと削除で保存先を更新し、画像を変更しない編集では維持する", async () => {
     const input = {
       name: "画像テスト豆",

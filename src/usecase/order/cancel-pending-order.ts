@@ -9,6 +9,10 @@ export async function cancelPendingOrder(
 ) {
   return prisma.order.updateMany({
     where: { id: orderId, status: "PENDING" },
-    data: { status: "CANCELLED", cancelledAt: new Date() },
+    data: {
+      status: "CANCELLED",
+      cancelReason: "BARISTA",
+      cancelledAt: new Date(),
+    },
   });
 }

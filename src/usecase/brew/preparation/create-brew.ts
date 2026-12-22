@@ -46,6 +46,9 @@ export async function createBrew(prisma: PrismaClient, input: CreateBrewInput) {
       select: {
         id: true,
         beanId: true,
+        brewSessionId: true,
+        type: true,
+        temperature: true,
         status: true,
         bean: { select: { name: true, roastDate: true } },
       },
@@ -146,7 +149,7 @@ export async function createBrew(prisma: PrismaClient, input: CreateBrewInput) {
 
     const changed = await tx.order.updateMany({
       where: { id: { in: input.orderIds }, status: "PENDING" },
-      data: { status: "BREWING" },
+      data: { status: "PREPARING" },
     });
 
     if (changed.count !== orders.length) {

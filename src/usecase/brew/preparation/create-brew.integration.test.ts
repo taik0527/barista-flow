@@ -199,8 +199,8 @@ describe("抽出の開始", () => {
     });
 
     expect(orders.map((order) => order.status).sort()).toEqual([
-      "BREWING",
       "PENDING",
+      "PREPARING",
     ]);
   });
 
@@ -235,7 +235,7 @@ describe("抽出の開始", () => {
   it("受付済みでない注文や重複した注文は受け付けない", async () => {
     await expect(
       createBrew(prisma, { ...input, orderIds: [orderId, orderId] }),
-    ).rejects.toThrow("同じ豆の受付済み注文を選択してください。");
+    ).rejects.toThrow("同じ回・同じ豆の受付済み注文を選択してください。");
 
     await prisma.order.update({
       where: { id: orderId },
@@ -244,7 +244,7 @@ describe("抽出の開始", () => {
     });
 
     await expect(createBrew(prisma, input)).rejects.toThrow(
-      "同じ豆の受付済み注文を選択してください。",
+      "同じ回・同じ豆の受付済み注文を選択してください。",
     );
 
     const saved = await prisma.order.findUniqueOrThrow({

@@ -57,6 +57,11 @@ export default async function OrderHistoryPage() {
                   <p className="mt-2 mb-0 font-bold">
                     #{order.orderNumber}　{order.brewOrder.brew.beanName}　›
                   </p>
+                  {order.customer && (
+                    <p className="mt-1 mb-0 text-sm text-[#806b5a]">
+                      {order.customer.nickname}
+                    </p>
+                  )}
                 </Link>
               ) : (
                 <div className="p-5">
@@ -67,6 +72,11 @@ export default async function OrderHistoryPage() {
                   <p className="mt-2 mb-0 font-bold">
                     #{order.orderNumber}　{order.bean.name}
                   </p>
+                  {order.customer && (
+                    <p className="mt-1 mb-0 text-sm text-[#806b5a]">
+                      {order.customer.nickname}
+                    </p>
+                  )}
                 </div>
               )}
             </li>

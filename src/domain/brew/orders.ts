@@ -1,6 +1,9 @@
 export type BrewOrder = {
   id: bigint;
   beanId: bigint;
+  brewSessionId: bigint | null;
+  type: "DRIP" | "COLD_BREW" | "ESPRESSO";
+  temperature: string | null;
   status: "PENDING" | "PREPARING" | "BREWING" | "COMPLETED" | "CANCELLED";
   bean: { name: string };
 };
@@ -24,6 +27,14 @@ export function validateBrewOrders(
     orders.length > 0 &&
     orders.every((order) => order.beanId === orders[0].beanId);
 
+  const sameSession = orders.every(
+    (order) => order.brewSessionId === orders[0]?.brewSessionId,
+  );
+
+  const hotDrip = orders.every(
+    (order) => order.type === "DRIP" && order.temperature === "HOT",
+  );
+
   if (
     requestedIds.length === 0 ||
     requested.size !== requestedIds.length ||
@@ -31,9 +42,11 @@ export function validateBrewOrders(
     orders.length !== requestedIds.length ||
     !allRequested ||
     !allPending ||
-    !sameBean
+    !sameBean ||
+    !sameSession ||
+    !hotDrip
   ) {
-    throw new Error("同じ豆の受付済み注文を選択してください。");
+    throw new Error("同じ回・同じ豆の受付済み注文を選択してください。");
   }
 
   return { beanId: orders[0].beanId, beanName: orders[0].bean.name };

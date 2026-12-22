@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { prepareBrewTimeline, prepareDatabase } from "./support/database";
+import {
+  prepareBrewTimeline,
+  prepareCustomerOrdering,
+  prepareDatabase,
+} from "./support/database";
 
 const email = process.env.E2E_EMAIL;
 
@@ -73,6 +77,57 @@ test.beforeEach(async () => {
   await prepareDatabase();
 });
 
+test("お客さんの注文がバリスタに届き、準備中と完成を確認できる", async ({
+  page,
+  context,
+}) => {
+  await prepareCustomerOrdering();
+
+  await page.goto("/order");
+
+  await expect(page.locator('input[name="sessionId"]')).toBeChecked();
+
+  await page.locator('input[name="beanId"]').first().locator("..").click();
+
+  await page.getByLabel("ニックネーム").fill("コーヒー好き");
+
+  await page.getByRole("button", { name: "注文する" }).click();
+
+  await expect(page.getByText("受付済み", { exact: true })).toBeVisible();
+
+  const barista = await context.newPage();
+
+  await login(barista);
+
+  await expect(barista.getByText("コーヒー好き")).toBeVisible();
+
+  await barista.getByRole("checkbox", { name: /テストブレンド/ }).check();
+
+  await barista.getByRole("button", { name: "抽出する", exact: true }).click();
+
+  await expect(barista).toHaveURL(/\/barista\/brews\/\d+\/active$/);
+
+  await page.reload();
+
+  await expect(page.getByText("準備中", { exact: true })).toBeVisible();
+
+  await expect(
+    page.getByText("準備を始めました。6階へお越しください。"),
+  ).toBeVisible();
+
+  await barista.getByRole("button", { name: "スタート" }).click();
+
+  await barista.getByRole("button", { name: "完成", exact: true }).click();
+
+  await expect(barista).toHaveURL(/\/barista\/brews\/\d+$/);
+
+  await page.reload();
+
+  await expect(page.getByText("完成", { exact: true })).toBeVisible();
+
+  await barista.close();
+});
+
 test("当日の抽出予定を追加・変更・中止する", async ({ page }) => {
   await login(page);
 
@@ -123,6 +178,117 @@ test("当日の抽出予定を追加・変更・中止する", async ({ page }) 
   await expect(cancel).not.toBeVisible();
 
   await expect(page.getByText("中止", { exact: true })).toBeVisible();
+});
+
+test("お客さんがニックネームを変更し、自分の注文をキャンセルできる", async ({
+  page,
+  browser,
+}) => {
+  await prepareCustomerOrdering();
+
+  await page.goto("/order");
+
+  await expect(page.locator('input[name="sessionId"]')).toBeChecked();
+
+  await page.locator('input[name="beanId"]').first().locator("..").click();
+
+  await page.getByLabel("ニックネーム").fill("コーヒー好き");
+
+  await page.getByRole("button", { name: "注文する" }).click();
+
+  await expect(page.getByText("受付済み", { exact: true })).toBeVisible();
+
+  const otherContext = await browser.newContext();
+
+  const other = await otherContext.newPage();
+
+  await other.goto(page.url());
+
+  await expect(other.getByText("受付済み", { exact: true })).not.toBeVisible();
+
+  await otherContext.close();
+
+  await page.getByRole("button", { name: "ニックネームを変更" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "ニックネームを変更" });
+
+  await dialog.getByLabel("ニックネーム").fill("新しい名前");
+
+  await dialog.getByRole("button", { name: "変更", exact: true }).click();
+
+  await expect(dialog).not.toBeVisible();
+
+  await expect(
+    page.getByRole("button", { name: "ニックネームを変更" }),
+  ).toHaveText("新しい名前");
+
+  await page.getByRole("button", { name: "注文をキャンセル" }).click();
+
+  await expect(page.getByText("キャンセル", { exact: true })).toBeVisible();
+
+  await expect(page.getByRole("heading", { name: "注文履歴" })).toBeVisible();
+
+  await page.getByRole("link", { name: "注文する" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "コーヒーを注文" }),
+  ).toBeVisible();
+
+  await page.locator('input[name="beanId"]').first().locator("..").click();
+
+  await expect(page.locator('form input[name="nickname"]')).toHaveCount(0);
+
+  await page.getByRole("button", { name: "注文する" }).click();
+
+  await expect(page.getByRole("heading", { name: /注文 #/ })).toHaveCount(2);
+
+  await expect(page.getByText("受付済み", { exact: true })).toBeVisible();
+
+  await expect(page.getByText("キャンセル", { exact: true })).toBeVisible();
+
+  await page.goto("/order");
+
+  await expect(page).toHaveURL(/\/order\/history$/);
+});
+
+test("同じブラウザの複数タブから同時に注文しても1件だけ受け付ける", async ({
+  page,
+  context,
+}) => {
+  await prepareCustomerOrdering();
+
+  const second = await context.newPage();
+
+  await Promise.all([page.goto("/order"), second.goto("/order")]);
+
+  for (const tab of [page, second]) {
+    await tab.locator('input[name="sessionId"]').first().locator("..").click();
+
+    await tab.locator('input[name="beanId"]').first().locator("..").click();
+
+    await tab.getByLabel("ニックネーム").fill("コーヒー好き");
+  }
+
+  await Promise.all([
+    page.getByRole("button", { name: "注文する" }).click(),
+    second.getByRole("button", { name: "注文する" }).click(),
+  ]);
+
+  await expect(page.getByText("受付済み", { exact: true })).toBeVisible();
+
+  await expect(second.getByText("受付済み", { exact: true })).toBeVisible();
+
+  const firstOrder = page.getByRole("heading", { name: /注文 #/ });
+
+  const orderNumber = await firstOrder.textContent();
+
+  expect(orderNumber).not.toBeNull();
+
+  await expect(second.getByRole("heading", { name: /注文 #/ })).toHaveText(
+    orderNumber!,
+  );
+
+  await second.close();
 });
 
 test("注文から抽出を完成し、おすすめと履歴を確認する", async ({ page }) => {
