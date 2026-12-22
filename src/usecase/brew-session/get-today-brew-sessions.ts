@@ -11,6 +11,11 @@ export async function getTodayBrewSessions(prisma: PrismaClient, now: Date) {
   return prisma.brewSession.findMany({
     where: { scheduledAt: { gte: start, lt: end } },
     orderBy: [{ scheduledAt: "asc" }, { id: "asc" }],
-    select: { id: true, scheduledAt: true, cancelledAt: true },
+    select: {
+      id: true,
+      scheduledAt: true,
+      cancelledAt: true,
+      _count: { select: { orders: { where: { status: "PENDING" } } } },
+    },
   });
 }

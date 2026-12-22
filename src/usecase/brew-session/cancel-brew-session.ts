@@ -9,6 +9,7 @@ export async function cancelBrewSession(
   prisma: PrismaClient,
   id: bigint,
   now: Date,
+  expectedPendingCount?: number,
 ) {
   const { start, end } = getJapanDayRange(now);
 
@@ -41,6 +42,13 @@ export async function cancelBrewSession(
         cancelledAt: now,
       },
     });
+
+    if (
+      expectedPendingCount !== undefined &&
+      cancelledOrders.count !== expectedPendingCount
+    ) {
+      throw new Error("注文数が変わりました。確認し直してください。");
+    }
 
     return { cancelledCount: cancelledOrders.count };
   });

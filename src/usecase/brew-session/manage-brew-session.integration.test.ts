@@ -136,3 +136,25 @@ it("回の中止と注文の準備開始が競合しても一方だけが成立�
     expect(saved).toEqual({ status: "PREPARING", cancelReason: null });
   }
 });
+
+it("確認後に注文数が変わったら中止を取り消す", async () => {
+  const { beanId, sessionId } = await createFixture();
+
+  await prisma.order.create({
+    data: { beanId, brewSessionId: sessionId },
+    select: { id: true },
+  });
+
+  await expect(cancelBrewSession(prisma, sessionId, now, 0)).rejects.toThrow(
+    "注文数が変わりました。確認し直してください。",
+  );
+
+  const session = await prisma.brewSession.findUniqueOrThrow({
+    where: { id: sessionId },
+    select: { cancelledAt: true, orders: { select: { status: true } } },
+  });
+
+  expect(session.cancelledAt).toBeNull();
+
+  expect(session.orders).toEqual([{ status: "PENDING" }]);
+});
