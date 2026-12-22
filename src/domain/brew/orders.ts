@@ -1,7 +1,7 @@
 export type BrewOrder = {
   id: bigint;
   beanId: bigint;
-  status: "PENDING" | "BREWING" | "COMPLETED" | "CANCELLED";
+  status: "PENDING" | "PREPARING" | "BREWING" | "COMPLETED" | "CANCELLED";
   bean: { name: string };
 };
 

@@ -9,9 +9,23 @@ datasource db {
 
 enum OrderStatus {
   PENDING
+  PREPARING
   BREWING
   COMPLETED
   CANCELLED
+}
+
+enum MenuType {
+  DRIP
+  COLD_BREW
+  ESPRESSO
+}
+
+enum OrderCancelReason {
+  CUSTOMER
+  BARISTA
+  SESSION_CANCELLED
+  EXPIRED
 }
 
 enum RoastLevel {
@@ -36,6 +50,7 @@ model Bean {
   processingMethodCode String?          @map("processing_method_code")
   varietyCodes         String[]         @default([]) @map("variety_codes")
   orders               Order[]
+  menuBeans            MenuBean[]
   brews                Brew[]
   recommendations      Recommendation[]
   createdAt            DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -133,18 +148,73 @@ model Recommendation {
   @@map("recommendations")
 }
 
+model Menu {
+  id        BigInt     @id @default(autoincrement())
+  type      MenuType   @unique
+  isSoldOut Boolean    @default(false) @map("is_sold_out")
+  beans     MenuBean[]
+  orders    Order[]
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("menus")
+}
+
+model MenuBean {
+  menuId BigInt @map("menu_id")
+  beanId BigInt @map("bean_id")
+  menu   Menu   @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  bean   Bean   @relation(fields: [beanId], references: [id], onDelete: Restrict)
+
+  @@id([menuId, beanId])
+  @@map("menu_beans")
+}
+
+model Customer {
+  id        BigInt   @id @default(autoincrement())
+  nickname  String
+  tokenHash String   @unique @map("token_hash")
+  orders    Order[]
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("customers")
+}
+
+model BrewSession {
+  id          BigInt    @id @default(autoincrement())
+  scheduledAt DateTime  @map("scheduled_at") @db.Timestamptz(3)
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  orders      Order[]
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([scheduledAt])
+  @@map("brew_sessions")
+}
+
 model Order {
-  id          BigInt      @id @default(autoincrement())
-  orderNumber Int         @unique @default(autoincrement()) @map("order_number")
-  beanId      BigInt      @map("bean_id")
-  status      OrderStatus @default(PENDING)
-  bean        Bean        @relation(fields: [beanId], references: [id], onDelete: Restrict)
-  brewOrder   BrewOrder?
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
-  cancelledAt DateTime?   @map("cancelled_at") @db.Timestamptz(3)
+  id            BigInt             @id @default(autoincrement())
+  orderNumber   Int                @unique @default(autoincrement()) @map("order_number")
+  beanId        BigInt             @map("bean_id")
+  menuId        BigInt?            @map("menu_id")
+  type          MenuType           @default(DRIP)
+  temperature   String?            @default("HOT")
+  customerId    BigInt?            @map("customer_id")
+  brewSessionId BigInt?            @map("brew_session_id")
+  cancelReason  OrderCancelReason? @map("cancel_reason")
+  status        OrderStatus        @default(PENDING)
+  bean          Bean               @relation(fields: [beanId], references: [id], onDelete: Restrict)
+  menu          Menu?              @relation(fields: [menuId], references: [id], onDelete: Restrict)
+  customer      Customer?          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  brewSession   BrewSession?       @relation(fields: [brewSessionId], references: [id], onDelete: Restrict)
+  brewOrder     BrewOrder?
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  cancelledAt   DateTime?          @map("cancelled_at") @db.Timestamptz(3)
 
   @@index([status, orderNumber])
+  @@index([brewSessionId, status])
   @@map("orders")
 }
 
