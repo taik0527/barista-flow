@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { primaryButtonClassName } from "@/app/_components/button-styles";
 
-import { BeanImage } from "@/app/barista/_components/bean-image";
+import { BeanImage } from "@/app/_components/bean-image";
 
 import {
   originOptions,

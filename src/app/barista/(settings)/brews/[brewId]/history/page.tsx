@@ -10,7 +10,7 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { BeanImage } from "@/app/barista/_components/bean-image";
+import { BeanImage } from "@/app/_components/bean-image";
 import {
   originOptions,
   processingMethodOptions,

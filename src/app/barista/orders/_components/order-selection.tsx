@@ -13,8 +13,13 @@ import type { AvailableBean } from "./order-types";
 type Order = {
   id: string;
   beanId: string;
+  brewSessionId: string | null;
+  type: "DRIP" | "COLD_BREW" | "ESPRESSO";
+  temperature: string | null;
   orderNumber: number;
   beanName: string;
+  customerName: string | null;
+  sessionTime: string | null;
   createdAt: string;
   formattedTime: string;
 };
@@ -27,10 +32,12 @@ export function OrderSelection({
   activeBrewId,
   beans,
   options,
+  sessions,
 }: {
   orders: Order[];
   activeBrewId?: string;
   beans: AvailableBean[];
+  sessions: { id: string; time: string }[];
   options: Awaited<ReturnType<typeof getBrewOptions>>;
 }) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -56,7 +63,7 @@ export function OrderSelection({
             triggerClassName={textActionClassName}
             title="注文を追加"
           >
-            <CreateOrderForm beans={beans} />
+            <CreateOrderForm beans={beans} sessions={sessions} />
           </ModalButton>
         </div>
         {orders.length === 0 ? (
@@ -75,7 +82,13 @@ export function OrderSelection({
                     type="checkbox"
                     className="size-4 shrink-0 accent-[#603d2a]"
                     checked={selected.some((item) => item.id === order.id)}
-                    disabled={Boolean(beanId && beanId !== order.beanId)}
+                    disabled={Boolean(
+                      selected[0] &&
+                      (selected[0].beanId !== order.beanId ||
+                        selected[0].brewSessionId !== order.brewSessionId ||
+                        selected[0].type !== order.type ||
+                        selected[0].temperature !== order.temperature),
+                    )}
                     onChange={(event) => {
                       const current = selected.map((item) => item.id);
 
@@ -103,6 +116,13 @@ export function OrderSelection({
                         {order.beanName}
                       </strong>
                     </span>
+                    {(order.sessionTime || order.customerName) && (
+                      <span className="mt-1 block text-sm text-[#765a48]">
+                        {order.sessionTime && `${order.sessionTime}の回`}
+                        {order.sessionTime && order.customerName && " · "}
+                        {order.customerName}
+                      </span>
+                    )}
                     <time
                       className="mt-1 block text-xs text-[#806b5a] tabular-nums"
                       dateTime={order.createdAt}

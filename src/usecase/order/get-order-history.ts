@@ -11,6 +11,7 @@ export async function getOrderHistory(prisma: PrismaClient) {
       orderNumber: true,
       createdAt: true,
       status: true,
+      customer: { select: { nickname: true } },
       bean: { select: { name: true } },
       brewOrder: {
         select: { brewId: true, brew: { select: { beanName: true } } },

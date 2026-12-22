@@ -10,6 +10,7 @@ import { requireBarista } from "@/lib/auth/require-barista";
 import { getCurrentBrew } from "@/usecase/brew/progress/get-current-brew";
 import { getAvailableBeans } from "@/usecase/bean/get-available-beans";
 import { getPendingOrders } from "@/usecase/order/get-pending-orders";
+import { getOrderableBaristaSessions } from "@/usecase/brew-session/get-orderable-barista-sessions";
 import { OrderSelection } from "./_components/order-selection";
 import { formatOrderTime } from "./_components/format-order-time";
 import { getBrewOptions } from "@/app/barista/orders/_data/brew-options";
@@ -37,6 +38,15 @@ export default async function OrdersPage() {
 
   const now = new Date();
 
+  const sessions = await getOrderableBaristaSessions(prisma, now);
+
+  const sessionTimeFormat = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+
   return (
     <>
       <main className="mx-auto min-h-[calc(100dvh-64px)] w-full max-w-[1440px] px-10 pt-6 pb-[60px] max-[767px]:px-5 max-[767px]:pt-5 max-[767px]:pb-9">
@@ -53,12 +63,23 @@ export default async function OrdersPage() {
         <OrderSelection
           activeBrewId={activeBrew?.id.toString()}
           beans={beans.map((bean) => ({ ...bean, id: bean.id.toString() }))}
+          sessions={sessions.map((session) => ({
+            id: session.id.toString(),
+            time: sessionTimeFormat.format(session.scheduledAt),
+          }))}
           options={options}
           orders={orders.map((order) => ({
             id: order.id.toString(),
             beanId: order.beanId.toString(),
+            brewSessionId: order.brewSessionId?.toString() ?? null,
+            type: order.type,
+            temperature: order.temperature,
             orderNumber: order.orderNumber,
             beanName: order.bean.name,
+            customerName: order.customer?.nickname ?? null,
+            sessionTime: order.brewSession
+              ? sessionTimeFormat.format(order.brewSession.scheduledAt)
+              : null,
             createdAt: order.createdAt.toISOString(),
             formattedTime: formatOrderTime(order.createdAt, now),
           }))}

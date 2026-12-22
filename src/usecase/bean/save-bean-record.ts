@@ -38,10 +38,24 @@ export async function saveBeanRecord(
     });
   }
 
-  const bean = await prisma.bean.create({
-    data: { ...input, isSoldOut, imagePath },
-    select: { id: true },
-  });
+  return prisma.$transaction(async (tx) => {
+    const bean = await tx.bean.create({
+      data: { ...input, isSoldOut, imagePath },
+      select: { id: true },
+    });
 
-  return { ...bean, previousImagePath: null };
+    const menu = await tx.menu.findUnique({
+      where: { type: "DRIP" },
+      select: { id: true },
+    });
+
+    if (menu) {
+      await tx.menuBean.create({
+        data: { menuId: menu.id, beanId: bean.id },
+        select: { menuId: true },
+      });
+    }
+
+    return { ...bean, previousImagePath: null };
+  });
 }

@@ -5,6 +5,9 @@ import { validateBrewOrders } from "./orders";
 const first = {
   id: BigInt(1),
   beanId: BigInt(1),
+  brewSessionId: null,
+  type: "DRIP" as const,
+  temperature: "HOT",
   status: "PENDING" as const,
   bean: { name: "豆A" },
 };
@@ -12,6 +15,9 @@ const first = {
 const second = {
   id: BigInt(2),
   beanId: BigInt(1),
+  brewSessionId: null,
+  type: "DRIP" as const,
+  temperature: "HOT",
   status: "PENDING" as const,
   bean: { name: "豆A" },
 };
@@ -50,6 +56,29 @@ describe("抽出する注文", () => {
       validateBrewOrders(
         [BigInt(1), BigInt(2)],
         [first, { ...second, status: "CANCELLED" }],
+      ),
+    ).toThrow();
+  });
+
+  it("異なる回やドリップ以外の注文はまとめられない", () => {
+    expect(() =>
+      validateBrewOrders(
+        [BigInt(1), BigInt(2)],
+        [first, { ...second, brewSessionId: BigInt(3) }],
+      ),
+    ).toThrow();
+
+    expect(() =>
+      validateBrewOrders(
+        [BigInt(1), BigInt(2)],
+        [first, { ...second, type: "ESPRESSO" }],
+      ),
+    ).toThrow();
+
+    expect(() =>
+      validateBrewOrders(
+        [BigInt(1), BigInt(2)],
+        [first, { ...second, temperature: "ICE" }],
       ),
     ).toThrow();
   });

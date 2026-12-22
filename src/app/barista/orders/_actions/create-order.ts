@@ -24,17 +24,32 @@ export async function createOrder(form: FormData): Promise<CreateOrderResult> {
 
   const beanIdParsed = idSchema.safeParse(form.get("beanId"));
 
-  if (!beanIdParsed.success) {
-    return { status: "error", message: "豆を選択してください。" };
+  const sessionValue = form.get("sessionId");
+
+  const sessionIdParsed = sessionValue
+    ? idSchema.safeParse(sessionValue)
+    : null;
+
+  if (!beanIdParsed.success || (sessionIdParsed && !sessionIdParsed.success)) {
+    return { status: "error", message: "豆と抽出予定を確認してください。" };
   }
 
   let orderNumber: number;
 
   try {
-    const order = await createPendingOrder(prisma, beanIdParsed.data);
+    const sessionId = sessionIdParsed?.success ? sessionIdParsed.data : null;
+
+    const order = await createPendingOrder(
+      prisma,
+      beanIdParsed.data,
+      sessionId,
+    );
 
     if (!order) {
-      return { status: "error", message: "この豆は注文できません。" };
+      return {
+        status: "error",
+        message: "豆または抽出予定を確認してください。",
+      };
     }
 
     orderNumber = order.orderNumber;

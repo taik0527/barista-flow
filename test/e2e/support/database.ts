@@ -119,3 +119,42 @@ export async function prepareBrewTimeline(drawdownTargetSeconds: number) {
     await client.end();
   }
 }
+
+/**
+ * お客さんが当日注文できるメニューと回を用意する。
+ */
+export async function prepareCustomerOrdering() {
+  const client = new Client({ connectionString: databaseUrl.toString() });
+
+  await client.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const menu = await client.query<{ id: string }>(
+      `INSERT INTO menus (type, updated_at) VALUES ('DRIP', now()) RETURNING id`,
+    );
+
+    await client.query(
+      `INSERT INTO menu_beans (menu_id, bean_id) SELECT $1, id FROM beans`,
+      [menu.rows[0].id],
+    );
+
+    await client.query(`
+      INSERT INTO brew_sessions (scheduled_at, updated_at)
+      VALUES (
+        (date_trunc('day', now() AT TIME ZONE 'Asia/Tokyo')
+          + interval '1 day' - interval '1 second') AT TIME ZONE 'Asia/Tokyo',
+        now()
+      )
+    `);
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+
+    throw error;
+  } finally {
+    await client.end();
+  }
+}
